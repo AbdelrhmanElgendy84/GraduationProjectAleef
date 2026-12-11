@@ -118,5 +118,4 @@ flutter build apk --release --dart-define=API_BASE_URL=https://YOUR_API_DOMAIN/a
 ```
 
 On the API host, set `Cors__AllowedOrigins__0=https://YOUR_WEB_DOMAIN` (and optionally `Cors__AllowedOrigins__1=https://www.YOUR_WEB_DOMAIN`). Keep the SMTP password, database connection string, and JWT key in the host's secret environment settings, not in this repository.
->>>>>>> e58c0b7 (Add Aleef backend and Flutter application)
 
