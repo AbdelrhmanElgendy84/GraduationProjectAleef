@@ -1,0 +1,116 @@
+import "package:flutter/material.dart";
+import "package:flutter_riverpod/flutter_riverpod.dart";
+import "../../core/network/api_client.dart";
+import "../../core/network/providers.dart";
+import "../../core/theme/app_theme.dart";
+
+class AddReviewScreen extends ConsumerStatefulWidget {
+  final String bookingId;
+  const AddReviewScreen({super.key, required this.bookingId});
+  @override
+  ConsumerState<AddReviewScreen> createState() => _AddReviewScreenState();
+}
+
+class _AddReviewScreenState extends ConsumerState<AddReviewScreen> {
+  int _rating = 5;
+  final _comment = TextEditingController();
+  bool _saving = false;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("قيّم زيارتك")),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.screen),
+        children: [
+          const SizedBox(height: 20),
+          const Text("إزاي كانت تجربتك؟",
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text("تقييمك بيساعد حيوانات تانية تالقي أحسن رعاية",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.ink400, fontSize: 13)),
+          const SizedBox(height: 32),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(5, (i) {
+              final filled = i < _rating;
+              return GestureDetector(
+                onTap: () => setState(() => _rating = i + 1),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Icon(
+                      filled ? Icons.star_rounded : Icons.star_outline_rounded,
+                      size: 44,
+                      color: filled ? AppColors.warning : AppColors.border),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 10),
+          Text(
+              switch (_rating) {
+                1 => "سيئ جدًا",
+                2 => "سيئ",
+                3 => "مقبول",
+                4 => "كويس",
+                _ => "ممتاز!",
+              },
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: _rating >= 4
+                      ? AppColors.success
+                      : _rating == 3
+                          ? AppColors.warning
+                          : AppColors.error)),
+          const SizedBox(height: 32),
+          TextField(
+            controller: _comment,
+            minLines: 3,
+            maxLines: 6,
+            decoration: const InputDecoration(
+                hintText: "شاركنا رأيك بالتفصيل (اختياري)"),
+          ),
+          const SizedBox(height: 28),
+          ElevatedButton(
+            onPressed: _saving ? null : _submit,
+            child: _saving
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white))
+                : const Text("إرسال التقييم"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _submit() async {
+    setState(() => _saving = true);
+    try {
+      await ref.read(dioProvider).post("/reviews", data: {
+        "bookingId": widget.bookingId,
+        "rating": _rating,
+        "comment": _comment.text.trim().isEmpty ? null : _comment.text.trim(),
+      });
+      ref.invalidate(bookingsProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text("شكرًا! على تقييمك")));
+        Navigator.pop(context);
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(parseError(e))));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+}

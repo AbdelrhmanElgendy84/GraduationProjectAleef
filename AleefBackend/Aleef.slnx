@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Aleef.Api/Aleef.Api.csproj" />
+    <Project Path="src/Aleef.Application/Aleef.Application.csproj" />
+    <Project Path="src/Aleef.Domain/Aleef.Domain.csproj" />
+    <Project Path="src/Aleef.Infrastructure/Aleef.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Aleef.Tests/Aleef.Tests.csproj" />
+  </Folder>
+</Solution>

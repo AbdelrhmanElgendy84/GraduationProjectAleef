@@ -71,3 +71,52 @@ ALEEF is intended to provide **AI-assisted preliminary guidance**, not to replac
 *An intelligent step toward a healthier future for animals.*
 
 </div>
+=======
+# GraduationProjectAleef
+
+## Local backend setup
+
+Copy `AleefBackend/src/Aleef.Api/appsettings.Development.example.json` to `appsettings.Development.json` in the same folder, then set your local database connection and a development-only JWT signing key there. The actual `appsettings.Development.json` is ignored by Git. Never use the example key in a deployed environment.
+
+## Password recovery email and deployment
+
+The login screen includes **Forgot password**. The API generates a six-digit code, stores only an HMAC hash, expires it after 10 minutes, and accepts up to five attempts. SMTP is intentionally unconfigured until a sender domain and email provider are selected.
+
+Set these environment variables in the API host's secret settings (do not commit SMTP credentials):
+
+```text
+Email__Smtp__Host=smtp-relay.brevo.com
+Email__Smtp__Port=587
+Email__Smtp__Username=YOUR_PROVIDER_SMTP_LOGIN
+Email__Smtp__Password=YOUR_PROVIDER_SMTP_KEY
+Email__Smtp__FromAddress=no-reply@YOUR_DOMAIN
+Email__Smtp__FromName=Aleef
+Email__Smtp__EnableSsl=true
+Jwt__Key=REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_32_CHARACTERS
+```
+
+Verify the sender domain with the email provider and add the SPF/DKIM DNS records they give you before expecting delivery. Brevo's SMTP relay uses a separate SMTP key as the password; use the credentials shown in its SMTP settings.
+
+Apply the password-reset migration to the deployed database:
+
+```powershell
+cd .\AleefBackend
+dotnet ef database update --project .\src\Aleef.Infrastructure\Aleef.Infrastructure.csproj --startup-project .\src\Aleef.Api\Aleef.Api.csproj
+```
+
+For a deployed Flutter web build, set the public API URL at build time:
+
+```powershell
+cd .\aleef_app
+flutter build web --release --dart-define=API_BASE_URL=https://YOUR_API_DOMAIN/api
+```
+
+For an Android release APK, use the same API URL:
+
+```powershell
+flutter build apk --release --dart-define=API_BASE_URL=https://YOUR_API_DOMAIN/api
+```
+
+On the API host, set `Cors__AllowedOrigins__0=https://YOUR_WEB_DOMAIN` (and optionally `Cors__AllowedOrigins__1=https://www.YOUR_WEB_DOMAIN`). Keep the SMTP password, database connection string, and JWT key in the host's secret environment settings, not in this repository.
+>>>>>>> e58c0b7 (Add Aleef backend and Flutter application)
+

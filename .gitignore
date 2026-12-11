@@ -1,0 +1,26 @@
+# .NET build output
+**/bin/
+**/obj/
+**/publish/
+**/.vs/
+
+# Flutter and Dart build output
+**/.dart_tool/
+**/.flutter-plugins-dependencies
+**/build/
+**/.pub-cache/
+
+# Local setup configuration
+.local-appdata/
+
+# Local secrets and development configuration
+**/appsettings.Development.json
+**/.env
+**/.env.*
+!**/.env.example
+
+# Local databases and uploads
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/wwwroot/uploads/**
