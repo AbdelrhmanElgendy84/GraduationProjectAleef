@@ -7,6 +7,10 @@ public class AleefDbContext : DbContext
 public DbSet<AiAssessment> AiAssessments => Set<AiAssessment>();
 public DbSet<UserSubscription> UserSubscriptions => Set<UserSubscription>();
 public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
+// Wave 5 Pharmacy
+public DbSet<Medicine> Medicines => Set<Medicine>();
+public DbSet<PharmacyOrder> PharmacyOrders => Set<PharmacyOrder>();
+public DbSet<PharmacyOrderItem> PharmacyOrderItems => Set<PharmacyOrderItem>();
 public AleefDbContext(DbContextOptions<AleefDbContext> options) : base(options) { }
 public DbSet<User> Users => Set<User>();
 public DbSet<PasswordResetCode> PasswordResetCodes => Set<PasswordResetCode>();
@@ -88,6 +92,19 @@ b.Entity<PaymentTransaction>()
 .IsUnique();
 b.Entity<PaymentTransaction>().Property(x => x.Amount).HasPrecision(10, 2);
 b.Entity<UserSubscription>().Property(x => x.Price).HasPrecision(10, 2);
+b.Entity<Medicine>().Property(x => x.Price).HasPrecision(10, 2);
+b.Entity<PharmacyOrder>().HasIndex(x => x.OrderNumber).IsUnique();
+b.Entity<PharmacyOrder>().Property(x => x.TotalAmount).HasPrecision(10, 2);
+b.Entity<PharmacyOrder>()
+    .HasOne(x => x.User).WithMany()
+    .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+b.Entity<PharmacyOrderItem>().Property(x => x.UnitPrice).HasPrecision(10, 2);
+b.Entity<PharmacyOrderItem>()
+    .HasOne(x => x.Order).WithMany(o => o.Items)
+    .HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
+b.Entity<PharmacyOrderItem>()
+    .HasOne(x => x.Medicine).WithMany()
+    .HasForeignKey(x => x.MedicineId).OnDelete(DeleteBehavior.Restrict);
 base.OnModelCreating(b);
 }
 }

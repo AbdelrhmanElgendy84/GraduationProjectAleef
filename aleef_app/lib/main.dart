@@ -4,6 +4,7 @@ import "package:shared_preferences/shared_preferences.dart";
 import "core/network/providers.dart";
 import "core/services/push_service.dart";
 import "core/theme/app_theme.dart";
+import "core/widgets/aleef_ui.dart";
 import "features/admin/admin_shell.dart";
 import "features/ai_assessment/ai_assessment_screen.dart";
 import "features/auth/login_screen.dart";
@@ -167,7 +168,7 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.primary,
+        backgroundColor: Colors.white,
         body: Center(
           child: FadeTransition(
             opacity: _opacity,
@@ -176,20 +177,16 @@ class _SplashState extends State<_Splash> with SingleTickerProviderStateMixin {
               child: const Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.pets, size: 76, color: Colors.white),
-                  SizedBox(height: 16),
+                  AleefLogo(size: 148, showWordmark: true),
+                  SizedBox(height: 6),
                   Text(
                     "Aleef",
                     style: TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      fontSize: 13,
+                      letterSpacing: 1.2,
+                      color: AppColors.ink400,
+                      fontWeight: FontWeight.w500,
                     ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    "All-in-one care for your pet",
-                    style: TextStyle(color: Colors.white70),
                   ),
                 ],
               ),

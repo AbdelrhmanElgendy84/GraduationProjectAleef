@@ -25,7 +25,26 @@ class NotificationsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(notificationsProvider);
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: InkWell(
+              onTap: () => Navigator.maybePop(context),
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white70, width: 1.4),
+                ),
+                child: const Icon(Icons.chevron_left, color: Colors.white, size: 22),
+              ),
+            ),
+          ),
+        ),
         title: const Text("Notifications"),
         actions: [
           TextButton(
@@ -34,7 +53,10 @@ class NotificationsScreen extends ConsumerWidget {
               ref.invalidate(notificationsProvider);
               ref.invalidate(unreadCountProvider);
             },
-            child: const Text("Mark all read", style: TextStyle(fontSize: 13)),
+            child: const Text(
+              "Mark all read",
+              style: TextStyle(fontSize: 12.5, color: Colors.white),
+            ),
           ),
         ],
       ),

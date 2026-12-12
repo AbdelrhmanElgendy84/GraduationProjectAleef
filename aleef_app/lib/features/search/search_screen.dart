@@ -67,18 +67,49 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ];
     final empty = groups.every((g) => g.$4.isEmpty);
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        titleSpacing: 0,
-        title: TextField(
-          controller: _ctrl,
-          autofocus: true,
-          onChanged: _search,
-          decoration: const InputDecoration(
-            hintText: "Search for a clinic, doctor, or service...",
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            prefixIcon: Icon(Icons.search, color: AppColors.ink400),
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: InkWell(
+              onTap: () => Navigator.maybePop(context),
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white70, width: 1.4),
+                ),
+                child: const Icon(Icons.chevron_left,
+                    color: Colors.white, size: 22),
+              ),
+            ),
+          ),
+        ),
+        titleSpacing: 8,
+        title: Container(
+          height: 40,
+          margin: const EdgeInsets.only(right: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: TextField(
+            controller: _ctrl,
+            autofocus: true,
+            onChanged: _search,
+            style: const TextStyle(color: AppColors.ink900, fontSize: 14),
+            decoration: const InputDecoration(
+              hintText: "Search clinic, doctor, or service...",
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.symmetric(vertical: 8),
+              prefixIcon: Icon(Icons.search, color: AppColors.primary, size: 20),
+            ),
           ),
         ),
       ),

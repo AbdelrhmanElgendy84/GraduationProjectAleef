@@ -5,7 +5,8 @@ import "../../core/network/providers2.dart";
 import "../../core/theme/app_theme.dart";
 
 class AdminReportsScreen extends ConsumerStatefulWidget {
-  const AdminReportsScreen({super.key});
+  final bool embedded;
+  const AdminReportsScreen({super.key, this.embedded = false});
   @override
   ConsumerState<AdminReportsScreen> createState() => _AdminReportsScreenState();
 }
@@ -27,32 +28,44 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final tabs = TabBar(
+      controller: _tab,
+      isScrollable: true,
+      labelColor: widget.embedded ? AppColors.primary : Colors.white,
+      unselectedLabelColor:
+          widget.embedded ? AppColors.ink400 : Colors.white70,
+      indicatorColor: widget.embedded ? AppColors.primary : Colors.white,
+      tabs: const [
+        Tab(text: "Bookings"),
+        Tab(text: "Services"),
+        Tab(text: "AI Assistant"),
+        Tab(text: "Species"),
+      ],
+    );
+    final view = TabBarView(
+      controller: _tab,
+      children: const [
+        _DailyTab(),
+        _ServicesTab(),
+        _AiUrgencyTab(),
+        _SpeciesTab(),
+      ],
+    );
+    if (widget.embedded) {
+      return Column(
+        children: [
+          tabs,
+          Expanded(child: view),
+        ],
+      );
+    }
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: const Text("Reports"),
-        bottom: TabBar(
-          controller: _tab,
-          isScrollable: true,
-          labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.ink400,
-          indicatorColor: AppColors.primary,
-          tabs: const [
-            Tab(text: "Bookings"),
-            Tab(text: "Services"),
-            Tab(text: "AI Assistant"),
-            Tab(text: "Species"),
-          ],
-        ),
+        bottom: tabs,
       ),
-      body: TabBarView(
-        controller: _tab,
-        children: const [
-          _DailyTab(),
-          _ServicesTab(),
-          _AiUrgencyTab(),
-          _SpeciesTab(),
-        ],
-      ),
+      body: view,
     );
   }
 }

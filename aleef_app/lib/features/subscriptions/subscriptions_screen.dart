@@ -108,7 +108,28 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Aleef Plans")),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: InkWell(
+              onTap: () => Navigator.maybePop(context),
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white70, width: 1.4),
+                ),
+                child: const Icon(Icons.chevron_left, color: Colors.white, size: 22),
+              ),
+            ),
+          ),
+        ),
+        title: const Text("Aleef Plans"),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(

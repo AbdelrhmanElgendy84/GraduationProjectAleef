@@ -29,8 +29,53 @@ class BookingDetailsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(bookingDetailsProvider(bookingId));
     return Scaffold(
-      appBar: AppBar(title: const Text("Booking Details")),
-      body: detail.when(
+      backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          Container(
+            color: AppColors.primary,
+            child: SafeArea(
+              bottom: false,
+              child: SizedBox(
+                height: 60,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      InkWell(
+                        onTap: () => Navigator.maybePop(context),
+                        borderRadius: BorderRadius.circular(999),
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white70, width: 1.4),
+                          ),
+                          child: const Icon(Icons.chevron_left,
+                              color: Colors.white, size: 22),
+                        ),
+                      ),
+                      const Expanded(
+                        child: Text(
+                          "Booking Details",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 34),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
         data: (b) {
@@ -166,6 +211,9 @@ class BookingDetailsScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+          ),
+        ],
       ),
     );
   }

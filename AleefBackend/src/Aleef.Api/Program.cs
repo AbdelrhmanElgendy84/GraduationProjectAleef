@@ -86,6 +86,12 @@ builder.Services.AddHttpClient<Aleef.Infrastructure.Services.PetTriageService>()
 // Serve uploaded files from wwwroot/uploads
 var uploadsRoot = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
 Directory.CreateDirectory(Path.Combine(uploadsRoot, "uploads"));
+Directory.CreateDirectory(Path.Combine(uploadsRoot, "admin"));
+app.UseDefaultFiles(new DefaultFilesOptions
+{
+FileProvider = new PhysicalFileProvider(uploadsRoot),
+RequestPath = ""
+});
 app.UseStaticFiles(new StaticFileOptions
 {
 FileProvider = new PhysicalFileProvider(uploadsRoot),
@@ -97,11 +103,23 @@ app.UseCors("All");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapGet("/admin/{*path}", async ctx =>
+{
+    var adminIndex = Path.Combine(uploadsRoot, "admin", "index.html");
+    if (File.Exists(adminIndex))
+    {
+        ctx.Response.ContentType = "text/html; charset=utf-8";
+        await ctx.Response.SendFileAsync(adminIndex);
+        return;
+    }
+    ctx.Response.StatusCode = 404;
+});
 using (var scope = app.Services.CreateScope())
 {
 var db = scope.ServiceProvider.GetRequiredService<AleefDbContext>();
 await DbSeeder.SeedAsync(db);
 await Wave2Seeder.SeedAsync(db);
+await Wave5Seeder.SeedAsync(db);
 }
 app.Run();
 

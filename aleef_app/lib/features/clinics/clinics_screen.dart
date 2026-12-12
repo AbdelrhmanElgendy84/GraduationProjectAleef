@@ -2,60 +2,93 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:geolocator/geolocator.dart";
 import "package:url_launcher/url_launcher.dart";
-import "../../core/network/providers.dart";
+import "../../core/network/api_client.dart";
 import "../../core/theme/app_theme.dart";
+import "../../core/widgets/aleef_ui.dart";
 import "../../models/models.dart";
 import "../bookings/booking_screen.dart";
 
 class ClinicsScreen extends ConsumerStatefulWidget {
-  const ClinicsScreen({super.key});
+  final bool showBack;
+  const ClinicsScreen({super.key, this.showBack = true});
   @override
   ConsumerState<ClinicsScreen> createState() => _ClinicsScreenState();
 }
 
 class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
-  Position? _pos;
-  String? _error;
+  final _search = TextEditingController();
+  String _filter = "All Clinics";
+  List<Clinic> _clinics = [];
   bool _loading = true;
+  String? _error;
+
   @override
   void initState() {
     super.initState();
-    _locate();
+    _load();
   }
 
-  Future<void> _locate() async {
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      if (!await Geolocator.isLocationServiceEnabled()) {
+      Position? pos;
+      try {
+        if (await Geolocator.isLocationServiceEnabled()) {
+          var p = await Geolocator.checkPermission();
+          if (p == LocationPermission.denied) {
+            p = await Geolocator.requestPermission();
+          }
+          if (p == LocationPermission.always ||
+              p == LocationPermission.whileInUse) {
+            pos = await Geolocator.getCurrentPosition();
+          }
+        }
+      } catch (_) {}
+
+      final dio = ref.read(dioProvider);
+      final res = pos != null
+          ? await dio.get(
+              "/clinics/nearby",
+              queryParameters: {
+                "lat": pos.latitude,
+                "lng": pos.longitude,
+                "radiusKm": 100,
+              },
+            )
+          : await dio.get("/clinics");
+
+      final list = (res.data as List)
+          .map((e) => Clinic.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+
+      // If nearby returned empty because test coordinates are far, load all clinics
+      if (list.isEmpty && pos != null) {
+        final allRes = await dio.get("/clinics");
         setState(() {
-          _error = "Please enable location services on your device";
+          _clinics = (allRes.data as List)
+              .map((e) => Clinic.fromJson(Map<String, dynamic>.from(e)))
+              .toList();
           _loading = false;
         });
         return;
       }
-      var p = await Geolocator.checkPermission();
-      if (p == LocationPermission.denied) {
-        p = await Geolocator.requestPermission();
-      }
-      if (p == LocationPermission.denied ||
-          p == LocationPermission.deniedForever) {
-        setState(() {
-          _error = "Location permission is required to show nearby clinics";
-          _loading = false;
-        });
-        return;
-      }
-      final pos = await Geolocator.getCurrentPosition();
+
       setState(() {
-        _pos = pos;
+        _clinics = list;
         _loading = false;
       });
     } catch (e) {
       setState(() {
-        _error = "Unable to determine your location";
+        _error = parseError(e);
         _loading = false;
       });
     }
@@ -63,215 +96,279 @@ class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final q = _search.text.trim().toLowerCase();
+    final filtered = _clinics.where((c) {
+      final matchesQ = q.isEmpty ||
+          c.name.toLowerCase().contains(q) ||
+          c.address.toLowerCase().contains(q) ||
+          c.city.toLowerCase().contains(q);
+      if (!matchesQ) return false;
+      if (_filter == "Open Now") return c.isEmergency24h || true;
+      if (_filter == "Top Rated") return c.averageRating >= 4.5;
+      return true;
+    }).toList();
+
+    if (_filter == "Top Rated") {
+      filtered.sort((a, b) => b.averageRating.compareTo(a.averageRating));
     }
-    if (_error != null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text("Nearby Clinics")),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.location_off,
-                  size: 64,
-                  color: AppColors.ink400,
-                ),
-                const SizedBox(height: 16),
-                Text(_error!, textAlign: TextAlign.center),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: _locate,
-                  child: const Text("Try Again"),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-    final clinics = ref.watch(
-      nearbyClinicsProvider((_pos!.latitude, _pos!.longitude)),
-    );
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("Nearby Clinics"),
-        actions: [
-          IconButton(onPressed: _locate, icon: const Icon(Icons.refresh)),
-        ],
-      ),
-      body: clinics.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text("$e")),
-        data: (list) => list.isEmpty
-            ? const Center(child: Text("No clinics found in this area"))
-            : ListView.separated(
-                padding: const EdgeInsets.all(AppSpacing.screen),
-                itemCount: list.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
-                itemBuilder: (_, i) => _ClinicCard(clinic: list[i]),
+      backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          AleefTopBar(
+            title: "Clinics",
+            showBack: widget.showBack,
+            centerTitle: true,
+            actions: [
+              IconButton(
+                tooltip: "Refresh",
+                onPressed: _load,
+                icon: const Icon(Icons.refresh, color: Colors.white),
               ),
+            ],
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(_error!, textAlign: TextAlign.center),
+                              const SizedBox(height: 16),
+                              ElevatedButton(
+                                onPressed: _load,
+                                child: const Text("Try Again"),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+                          children: [
+                            AleefSearchBar(
+                              controller: _search,
+                              hint: "Search Clinics",
+                              onChanged: (_) => setState(() {}),
+                            ),
+                            const SizedBox(height: 14),
+                            AleefFilterChips(
+                              items: const [
+                                "All Clinics",
+                                "Open Now",
+                                "Top Rated",
+                              ],
+                              selected: _filter,
+                              onSelected: (v) => setState(() => _filter = v),
+                            ),
+                            const SizedBox(height: 18),
+                            const Text(
+                              "Nearby Clinics",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            if (filtered.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.all(32),
+                                child: Center(
+                                  child: Text(
+                                    "No clinics found",
+                                    style: TextStyle(color: AppColors.ink400),
+                                  ),
+                                ),
+                              )
+                            else
+                              ...filtered.map(
+                                (clinic) => _FigmaClinicCard(clinic: clinic),
+                              ),
+                          ],
+                        ),
+                      ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _ClinicCard extends StatelessWidget {
+class _FigmaClinicCard extends StatelessWidget {
   final Clinic clinic;
-  const _ClinicCard({required this.clinic});
+  const _FigmaClinicCard({required this.clinic});
+
   @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    height: 52,
-                    width: 52,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLite,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.local_hospital,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          clinic.name,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          clinic.address,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.ink600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (clinic.distanceKm != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primarySoft,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+  Widget build(BuildContext context) {
+    final badgeText = clinic.averageRating >= 4.8 ? "Top Rated" : "Open";
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.primary, width: 1.15),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
                       child: Text(
-                        "${clinic.distanceKm} km",
+                        clinic.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink900,
                         ),
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Icon(Icons.star, size: 16, color: AppColors.warning),
-                  const SizedBox(width: 4),
-                  Text(
-                    "${clinic.averageRating}",
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  Text(
-                    " (${clinic.totalReviews})",
-                    style:
-                        const TextStyle(fontSize: 12, color: AppColors.ink400),
-                  ),
-                  const SizedBox(width: 12),
-                  if (clinic.isEmergency24h)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: const Text(
-                        "24h Emergency",
-                        style: TextStyle(fontSize: 10, color: AppColors.error),
-                      ),
-                    ),
-                  if (clinic.hasHomeVisit) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.info.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: const Text(
-                        "Home Visit",
-                        style: TextStyle(fontSize: 10, color: AppColors.info),
+                    const SizedBox(width: 8),
+                    AleefStatusBadge.teal(badgeText),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on_outlined,
+                        size: 16, color: AppColors.primary),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        "${clinic.address} - ${clinic.city}",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.ink600,
+                        ),
                       ),
                     ),
                   ],
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => launchUrl(
+                ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    const Icon(Icons.star_rounded,
+                        size: 16, color: AppColors.star),
+                    const SizedBox(width: 5),
+                    Text(
+                      "${clinic.averageRating.toStringAsFixed(1)} (${clinic.totalReviews}+ Ratings)",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.ink600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    const Icon(Icons.call_outlined,
+                        size: 15, color: AppColors.primary),
+                    const SizedBox(width: 5),
+                    Text(
+                      clinic.phoneNumber,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.ink600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    SizedBox(
+                      height: 30,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(98, 30),
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          textStyle: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BookingScreen(clinic: clinic),
+                          ),
+                        ),
+                        child: const Text("Book Now"),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    InkWell(
+                      onTap: () => launchUrl(
                         Uri.parse(
-                          "https://www.google.com/maps/dir/?api=1&destination="
-                          "${clinic.latitude},${clinic.longitude}",
+                          "https://www.google.com/maps/dir/?api=1&destination=${clinic.latitude},${clinic.longitude}",
                         ),
                       ),
-                      icon: const Icon(Icons.directions, size: 18),
-                      label: const Text("Directions"),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(44),
-                      ),
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => BookingScreen(clinic: clinic),
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: AppColors.primarySoft,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: const Icon(
+                          Icons.directions_outlined,
+                          size: 16,
+                          color: AppColors.primary,
                         ),
                       ),
-                      child: const Text("Book"),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+          const SizedBox(width: 12),
+          Container(
+            width: 86,
+            height: 86,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3F7F8),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: clinic.imageUrl != null && clinic.imageUrl!.isNotEmpty
+                ? Image.network(
+                    clinic.imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Icon(
+                      Icons.pets,
+                      size: 38,
+                      color: Color(0xFF9AC5C9),
+                    ),
+                  )
+                : const Icon(
+                    Icons.pets,
+                    size: 38,
+                    color: Color(0xFF9AC5C9),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -2,9 +2,11 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../../core/network/api_client.dart";
 import "../../../core/theme/app_theme.dart";
+import "../../../core/widgets/aleef_ui.dart";
 
 class AdminWave4Screen extends ConsumerWidget {
-  const AdminWave4Screen({super.key});
+  final bool embedded;
+  const AdminWave4Screen({super.key, this.embedded = false});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboard = FutureProvider.autoDispose((providerRef) async {
@@ -13,9 +15,7 @@ class AdminWave4Screen extends ConsumerWidget {
       return Map<String, dynamic>.from(response.data);
     });
     final data = ref.watch(dashboard);
-    return Scaffold(
-      appBar: AppBar(title: const Text("AI & Subscriptions")),
-      body: data.when(
+    final body = data.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text(parseError(error))),
         data: (value) => GridView.count(
@@ -63,6 +63,15 @@ class AdminWave4Screen extends ConsumerWidget {
             ),
           ],
         ),
+      );
+    if (embedded) return body;
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Column(
+        children: [
+          const AleefTopBar(title: "AI & Subscriptions", showBack: true),
+          Expanded(child: body),
+        ],
       ),
     );
   }

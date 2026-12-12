@@ -500,6 +500,48 @@ namespace Aleef.Infrastructure.Data.Migrations
                     b.ToTable("MedicalRecords");
                 });
 
+            modelBuilder.Entity("Aleef.Domain.Entities.Medicine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subtitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Medicines");
+                });
+
             modelBuilder.Entity("Aleef.Domain.Entities.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -720,6 +762,77 @@ namespace Aleef.Infrastructure.Data.Migrations
                     b.HasIndex("PetId");
 
                     b.ToTable("PetDocuments");
+                });
+
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeliveryAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OrderNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderNumber")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PharmacyOrders");
+                });
+
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrderItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("MedicineId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicineId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("PharmacyOrderItems");
                 });
 
             modelBuilder.Entity("Aleef.Domain.Entities.PrescriptionItem", b =>
@@ -1089,6 +1202,36 @@ namespace Aleef.Infrastructure.Data.Migrations
                     b.Navigation("Pet");
                 });
 
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrder", b =>
+                {
+                    b.HasOne("Aleef.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrderItem", b =>
+                {
+                    b.HasOne("Aleef.Domain.Entities.Medicine", "Medicine")
+                        .WithMany()
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aleef.Domain.Entities.PharmacyOrder", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medicine");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Aleef.Domain.Entities.Notification", b =>
                 {
                     b.HasOne("Aleef.Domain.Entities.User", "User")
@@ -1129,6 +1272,36 @@ namespace Aleef.Infrastructure.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Pet");
+                });
+
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrder", b =>
+                {
+                    b.HasOne("Aleef.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrderItem", b =>
+                {
+                    b.HasOne("Aleef.Domain.Entities.Medicine", "Medicine")
+                        .WithMany()
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aleef.Domain.Entities.PharmacyOrder", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medicine");
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("Aleef.Domain.Entities.PrescriptionItem", b =>
@@ -1180,6 +1353,36 @@ namespace Aleef.Infrastructure.Data.Migrations
                     b.Navigation("Pet");
                 });
 
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrder", b =>
+                {
+                    b.HasOne("Aleef.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrderItem", b =>
+                {
+                    b.HasOne("Aleef.Domain.Entities.Medicine", "Medicine")
+                        .WithMany()
+                        .HasForeignKey("MedicineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Aleef.Domain.Entities.PharmacyOrder", "Order")
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medicine");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("Aleef.Domain.Entities.AiConversation", b =>
                 {
                     b.Navigation("Messages");
@@ -1215,6 +1418,11 @@ namespace Aleef.Infrastructure.Data.Migrations
                     b.Navigation("MedicalRecords");
 
                     b.Navigation("Vaccinations");
+                });
+
+            modelBuilder.Entity("Aleef.Domain.Entities.PharmacyOrder", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Aleef.Domain.Entities.User", b =>

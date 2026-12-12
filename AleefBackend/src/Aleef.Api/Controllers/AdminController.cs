@@ -30,7 +30,12 @@ BookingStatus.Pending),
                         .SumAsync(b => (decimal?)b.TotalPrice) ?? 0,
          aiConversations= await _db.AiConversations.CountAsync(),
          urgentAiCases = await _db.AiConversations.CountAsync(c =>
-c.IsFlaggedForReview)
+c.IsFlaggedForReview),
+         totalMedicines = await _db.Medicines.CountAsync(m => m.IsActive),
+         pharmacyOrders = await _db.PharmacyOrders.CountAsync(),
+         pharmacyRevenue = await _db.PharmacyOrders
+                        .Where(o => o.Status != "Cancelled")
+                        .SumAsync(o => (decimal?)o.TotalAmount) ?? 0
       });
    }
    [HttpGet("users")]

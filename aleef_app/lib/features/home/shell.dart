@@ -1,9 +1,9 @@
 import "package:flutter/material.dart";
 import "home_screen.dart";
-import "../pets/pets_screen.dart";
+import "../tips/care_guides_screen.dart";
+import "../vaccinations/vaccinations_screen.dart";
+import "../pharmacy/pharmacy_screen.dart";
 import "../clinics/clinics_screen.dart";
-import "../ai/ai_chat_screen.dart";
-import "../profile/profile_screen.dart";
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -15,10 +15,10 @@ class _AppShellState extends State<AppShell> {
   int _index = 0;
   final _pages = const [
     HomeScreen(),
-    PetsScreen(),
-    ClinicsScreen(),
-    AiChatScreen(),
-    ProfileScreen(),
+    AnimalsCareGuidesScreen(showBack: false),
+    VaccinationsHubScreen(showBack: false),
+    PharmacyScreen(showBack: false),
+    ClinicsScreen(showBack: false),
   ];
 
   @override
@@ -34,24 +34,24 @@ class _AppShellState extends State<AppShell> {
               label: "Home",
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.pets_outlined),
-              activeIcon: Icon(Icons.pets),
-              label: "My Pets",
+              icon: Icon(Icons.article_outlined),
+              activeIcon: Icon(Icons.article),
+              label: "Tips",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.vaccines_outlined),
+              activeIcon: Icon(Icons.vaccines),
+              label: "Vaccination",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.medication_outlined),
+              activeIcon: Icon(Icons.medication),
+              label: "Pharmacy",
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.local_hospital_outlined),
               activeIcon: Icon(Icons.local_hospital),
-              label: "Clinics",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.smart_toy_outlined),
-              activeIcon: Icon(Icons.smart_toy),
-              label: "Assistant",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: "Profile",
+              label: "Clinic",
             ),
           ],
         ),

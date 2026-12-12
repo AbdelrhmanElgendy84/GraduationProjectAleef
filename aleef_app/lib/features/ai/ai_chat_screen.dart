@@ -133,7 +133,26 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     }
 
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: InkWell(
+              onTap: () => Navigator.maybePop(context),
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white70, width: 1.4),
+                ),
+                child: const Icon(Icons.chevron_left, color: Colors.white, size: 22),
+              ),
+            ),
+          ),
+        ),
         title: const Text("AI Smart Assistant"),
         actions: [
           if (_conversationId != null)
@@ -148,17 +167,17 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
-                  vertical: 6,
+                  vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: _urgencyColor.withValues(alpha: 0.12),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   _urgencyLabel,
                   style: TextStyle(
                     color: _urgencyColor,
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

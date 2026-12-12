@@ -78,4 +78,19 @@ r.Id, r.Rating, r.Comment, r.CreatedAt,
 r.BookingId, clinic = r.Clinic.Name
 })
 .ToListAsync());
+[HttpGet("recent")]
+[AllowAnonymous]
+public async Task<IActionResult> Recent()
+=> Ok(await _db.Reviews
+.Include(r => r.User)
+.Include(r => r.Clinic)
+.OrderByDescending(r => r.CreatedAt)
+.Take(10)
+.Select(r => new
+{
+r.Id, r.Rating, r.Comment, r.CreatedAt,
+userName = r.User.FullName,
+clinicName = r.Clinic.Name
+})
+.ToListAsync());
 }
