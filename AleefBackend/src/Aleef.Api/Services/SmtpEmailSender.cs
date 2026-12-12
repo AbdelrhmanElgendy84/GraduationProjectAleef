@@ -31,18 +31,18 @@ public sealed class SmtpEmailSender(IConfiguration configuration) : IEmailSender
         using var message = new MailMessage
         {
             From = new MailAddress(Value("FromAddress")!, Value("FromName") ?? "Aleef"),
-            Subject = "كود استعادة كلمة المرور - أليف",
+            Subject = "Password Reset Code - Aleef",
             SubjectEncoding = Encoding.UTF8,
             BodyEncoding = Encoding.UTF8,
             IsBodyHtml = true,
             Body = $"""
                 <!doctype html>
-                <html lang="ar" dir="rtl">
+                <html lang="en" dir="ltr">
                   <body style="font-family:Arial,sans-serif;color:#263238">
-                    <h2>استعادة كلمة المرور في أليف</h2>
-                    <p>اكتب الكود التالي في التطبيق. الكود صالح لمدة 10 دقائق.</p>
+                    <h2>Aleef Password Reset</h2>
+                    <p>Enter the following verification code in the app. It expires in 10 minutes.</p>
                     <p style="font-size:30px;font-weight:bold;letter-spacing:8px">{WebUtility.HtmlEncode(code)}</p>
-                    <p>لو ما طلبتش استعادة كلمة المرور، تجاهل الرسالة دي.</p>
+                    <p>If you did not request a password reset, you can safely ignore this email.</p>
                   </body>
                 </html>
                 """

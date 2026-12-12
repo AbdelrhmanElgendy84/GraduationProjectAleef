@@ -17,18 +17,19 @@ class BookingDetailsScreen extends ConsumerWidget {
         "Completed" => AppColors.ink400,
         _ => AppColors.ink600,
       };
-  String _ar(String s) => switch (s) {
-        "Pending" => "في االنتظار",
-        "Confirmed" => "مؤكد",
-        "Completed" => "منتهي",
-        "Cancelled" => "ملغي",
-        _ => "لم يحضر",
+  String _label(String s) => switch (s) {
+        "Pending" => "Pending",
+        "Confirmed" => "Confirmed",
+        "Completed" => "Completed",
+        "Cancelled" => "Cancelled",
+        _ => "No Show",
       };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(bookingDetailsProvider(bookingId));
     return Scaffold(
-      appBar: AppBar(title: const Text("تفاصيل الحجز")),
+      appBar: AppBar(title: const Text("Booking Details")),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
@@ -56,7 +57,7 @@ class BookingDetailsScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_ar(status),
+                        Text(_label(status),
                             style: TextStyle(
                                 color: _c(status),
                                 fontSize: 17,
@@ -71,48 +72,50 @@ class BookingDetailsScreen extends ConsumerWidget {
                 ]),
               ),
               const SizedBox(height: 20),
-              _Section(title: "الموعد", rows: [
+              _Section(title: "Appointment", rows: [
                 (
-                  "التاريخ",
+                  "Date",
                   "${when.year}/${when.month.toString().padLeft(2, "0")}"
                       "/${when.day.toString().padLeft(2, "0")}"
                 ),
                 (
-                  "الوقت",
+                  "Time",
                   "${when.hour.toString().padLeft(2, "0")}"
                       ":${when.minute.toString().padLeft(2, "0")}"
                 ),
-                ("المدة", "${b["durationMinutes"] ?? 30} دقيقة"),
+                ("Duration", "${b["durationMinutes"] ?? 30} min"),
               ]),
               const SizedBox(height: 14),
               if (pet != null)
-                _Section(title: "الحيوان", rows: [
-                  ("االسم", pet["name"] ?? ""),
-                  ("النوع", pet["species"] ?? ""),
-                  if (pet["breed"] != null) ("الساللة", pet["breed"]),
+                _Section(title: "Pet", rows: [
+                  ("Name", pet["name"] ?? ""),
+                  ("Species", pet["species"] ?? ""),
+                  if (pet["breed"] != null &&
+                      pet["breed"].toString().isNotEmpty)
+                    ("Breed", pet["breed"]),
                 ]),
               const SizedBox(height: 14),
               if (service != null)
-                _Section(title: "الخدمة", rows: [
-                  ("الخدمة", service["nameAr"] ?? ""),
-                  ("السعر", "${b["totalPrice"]} جنيه"),
+                _Section(title: "Service", rows: [
+                  ("Service", service["nameEn"] ?? service["nameAr"] ?? ""),
+                  ("Price", "${b["totalPrice"]} EGP"),
                   (
-                    "الدفع",
-                    b["paymentStatus"] == "Paid" ? "غير مدفوع" : "مدفوع"
+                    "Payment",
+                    b["paymentStatus"] == "Paid" ? "Paid" : "Unpaid"
                   ),
                 ]),
               const SizedBox(height: 14),
               if (doctor != null)
-                _Section(title: "الطبيب", rows: [
-                  ("االسم", doctor["fullName"] ?? ""),
-                  ("التخصص", doctor["specialization"] ?? ""),
+                _Section(title: "Doctor", rows: [
+                  ("Name", doctor["fullName"] ?? ""),
+                  ("Specialty", doctor["specialization"] ?? ""),
                 ]),
               const SizedBox(height: 14),
               if (clinic != null) ...[
-                _Section(title: "العيادة", rows: [
-                  ("االسم", clinic["name"] ?? ""),
-                  ("العنوان", clinic["address"] ?? ""),
-                  ("الهاتف", clinic["phoneNumber"] ?? ""),
+                _Section(title: "Clinic", rows: [
+                  ("Name", clinic["name"] ?? ""),
+                  ("Address", clinic["address"] ?? ""),
+                  ("Phone", clinic["phoneNumber"] ?? ""),
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
@@ -121,7 +124,7 @@ class BookingDetailsScreen extends ConsumerWidget {
                       onPressed: () =>
                           launchUrl(Uri.parse("tel:${clinic["phoneNumber"]}")),
                       icon: const Icon(Icons.call, size: 18),
-                      label: const Text("اتصل"),
+                      label: const Text("Call"),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -131,7 +134,7 @@ class BookingDetailsScreen extends ConsumerWidget {
                           "https://www.google.com/maps/dir/?api=1&destination="
                           "${clinic["latitude"]},${clinic["longitude"]}")),
                       icon: const Icon(Icons.directions, size: 18),
-                      label: const Text("االتجاهات"),
+                      label: const Text("Directions"),
                     ),
                   ),
                 ]),
@@ -145,7 +148,7 @@ class BookingDetailsScreen extends ConsumerWidget {
                           builder: (_) =>
                               AddReviewScreen(bookingId: bookingId))),
                   icon: const Icon(Icons.star_outline),
-                  label: const Text("قيّم الزيارة"),
+                  label: const Text("Rate Visit"),
                 ),
               if (canCancel) ...[
                 const SizedBox(height: 10),
@@ -156,7 +159,7 @@ class BookingDetailsScreen extends ConsumerWidget {
                       minimumSize: const Size.fromHeight(50)),
                   onPressed: () => _confirmCancel(context, ref),
                   icon: const Icon(Icons.close),
-                  label: const Text("إلغاء الحجز"),
+                  label: const Text("Cancel Booking"),
                 ),
               ],
               const SizedBox(height: 30),
@@ -173,25 +176,26 @@ class BookingDetailsScreen extends ConsumerWidget {
       context: context,
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text("إلغاء الحجز"),
+        title: const Text("Cancel Booking"),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text("متأكد إنك عايز تلغي الحجز؟"),
+            const Text("Are you sure you want to cancel this booking?"),
             const SizedBox(height: 14),
             TextField(
               controller: reason,
-              decoration: const InputDecoration(hintText: "سبب اإللغاء"),
+              decoration:
+                  const InputDecoration(hintText: "Cancellation reason"),
             ),
           ],
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text("رجوع")),
+              child: const Text("Back")),
           TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text("تأكيد اإللغاء",
+              child: const Text("Confirm Cancel",
                   style: TextStyle(color: AppColors.error))),
         ],
       ),
@@ -204,7 +208,7 @@ class BookingDetailsScreen extends ConsumerWidget {
       ref.invalidate(bookingsProvider);
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text("تم إلغاء الحجز")));
+            .showSnackBar(const SnackBar(content: Text("Booking cancelled")));
         Navigator.pop(context);
       }
     } catch (e) {

@@ -46,7 +46,7 @@ return Ok(series);
 public async Task<IActionResult> Services()
 => Ok(await _db.Bookings
 .Include(b => b.Service)
-.GroupBy(b => b.Service.NameAr)
+.GroupBy(b => b.Service.NameEn ?? b.Service.NameAr)
 .Select(g => new
 {
 service = g.Key,
@@ -85,10 +85,10 @@ var all = Enum.GetValues<UrgencyLevel>().Select(u => new
 urgency = u.ToString(),
 label = u switch
 {
-UrgencyLevel.Emergency => "ئراﻮﻃ",
-UrgencyLevel.High => "ﻞﺟﺎﻋ",
-UrgencyLevel.Medium => "ﻂﺳﻮﺘﻣ",
-_ => "ﻂﻴﺴﺑ"
+UrgencyLevel.Emergency => "Emergency",
+UrgencyLevel.High => "High",
+UrgencyLevel.Medium => "Medium",
+_ => "Low"
 },
 count = rows.FirstOrDefault(r => r.urgency == u)?.count ?? 0
 });
@@ -118,11 +118,11 @@ return Ok(rows.Select(r => new
 status = r.status.ToString(),
 label = r.status switch
 {
-BookingStatus.Pending => "رﺎﻈﺘﻧﻻا ﻲﻓ",
-BookingStatus.Confirmed => "ﺪﻛﺆﻣ",
-BookingStatus.Completed => "ﻲﻬﺘﻨﻣ",
-BookingStatus.Cancelled => "ﻲﻐﻠﻣ",
-_ => "ﺮﻀﺤﻳ ﻢﻟ"
+BookingStatus.Pending => "Pending",
+BookingStatus.Confirmed => "Confirmed",
+BookingStatus.Completed => "Completed",
+BookingStatus.Cancelled => "Cancelled",
+_ => "No Show"
 },
 r.count
 }));

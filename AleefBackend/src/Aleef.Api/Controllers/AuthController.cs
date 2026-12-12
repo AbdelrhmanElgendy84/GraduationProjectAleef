@@ -130,9 +130,9 @@ public class AuthController : ControllerBase
    public async Task<IActionResult> Register(RegisterDto dto)
    {
       if (await _db.Users.AnyAsync(u => u.Email == dto.Email))
-         return BadRequest(new { message = "ﻞﻌﻔﻟﺎﺑ مﺪﺨﺘﺴﻣ ﻞﻴﻤﻳﻹا" });
+         return BadRequest(new { message = "Email is already registered." });
       if (await _db.Users.AnyAsync(u => u.PhoneNumber == dto.PhoneNumber))
-         return BadRequest(new { message = "ﻞﻌﻔﻟﺎﺑ مﺪﺨﺘﺴﻣ ﻞﻳﺎﺑﻮﻤﻟا ﻢﻗر" });
+         return BadRequest(new { message = "Phone number is already registered." });
       var user = new User
       {
          FullName = dto.FullName,
@@ -159,9 +159,9 @@ public class AuthController : ControllerBase
       var user = await _db.Users.FirstOrDefaultAsync(u =>
          u.Email == dto.EmailOrPhone || u.PhoneNumber == dto.EmailOrPhone);
       if (user is null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
-         return Unauthorized(new { message = "ﺔﺤﻴﺤﺻ ﺮﻴﻏ لﻮﺧﺪﻟا تﺎﻧﺎﻴﺑ" });
+         return Unauthorized(new { message = "Invalid login credentials." });
       if (user.IsBlocked)
-         return Unauthorized(new { message = "ﻢﻋﺪﻟا ﻊﻣ ﻞﺻاﻮﺗ ،رﻮﻈﺤﻣ بﺎﺴﺤﻟا" });
+         return Unauthorized(new { message = "Account is blocked. Please contact support." });
       return Ok(new
       {
          token = _tokens.CreateToken(user),
@@ -194,7 +194,7 @@ user.Role.ToString() }
       user.Latitude = dto.Latitude;
       user.Longitude = dto.Longitude;
       await _db.SaveChangesAsync();
-      return Ok(new { message = "ﻊﻗﻮﻤﻟا ﺚﻳﺪﺤﺗ ﻢﺗ" });
+      return Ok(new { message = "Location updated." });
    }
 }
 public record LocationDto(double Latitude, double Longitude);

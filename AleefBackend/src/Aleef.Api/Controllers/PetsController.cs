@@ -89,6 +89,6 @@ UserId);
       if (pet is null) return NotFound();
       pet.IsActive = false;
       await _db.SaveChangesAsync();
-      return Ok(new { message = "ناﻮﻴﺤﻟا فﺬﺣ ﻢﺗ" });
+      return Ok(new { message = "Pet deleted." });
    }
 }

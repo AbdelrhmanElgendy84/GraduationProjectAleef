@@ -7,7 +7,7 @@ public class AiConversation
    public User User { get; set; } = null!;
    public Guid? PetId { get; set; }
    public Pet? Pet { get; set; }
-   public string Title { get; set; } = "ةﺪﻳﺪﺟ ﺔﺛدﺎﺤﻣ";
+   public string Title { get; set; } = "New Conversation";
    public UrgencyLevel Urgency { get; set; } = UrgencyLevel.Low;
    public string? AiSummary { get; set; }
    public string? SuggestedAction { get; set; }

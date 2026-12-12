@@ -48,11 +48,11 @@ class Pet {
     this.isNeutered = false,
   });
   String get ageText {
-    if (birthDate == null) return "عمر غير محدد";
+    if (birthDate == null) return "Age not set";
     final days = DateTime.now().difference(birthDate!).inDays;
-    if (days < 30) return "$daysيوم ";
-    if (days < 365) return "${(days / 30).floor()} شهر";
-    return "${(days / 365).floor()} سنة";
+    if (days < 30) return "$days days";
+    if (days < 365) return "${(days / 30).floor()} months";
+    return "${(days / 365).floor()} years";
   }
 
   factory Pet.fromJson(Map<String, dynamic> j) => Pet(
@@ -155,15 +155,16 @@ class Booking {
         totalPrice: (j["totalPrice"] as num).toDouble(),
         petName: j["pet"]?["name"] ?? "",
         clinicName: j["clinic"]?["name"] ?? "",
-        serviceName: j["service"]?["nameAr"] ?? "",
+        serviceName:
+            j["service"]?["nameEn"] ?? j["service"]?["nameAr"] ?? "",
         doctorName: j["doctor"]?["fullName"],
       );
-  String get statusAr => switch (status) {
-        "Pending" => "في االنتظار",
-        "Confirmed" => "مؤكد",
-        "Completed" => "منتهي",
-        "Cancelled" => "ملغي",
-        "NoShow" => "لم يحضر",
+  String get statusLabel => switch (status) {
+        "Pending" => "Pending",
+        "Confirmed" => "Confirmed",
+        "Completed" => "Completed",
+        "Cancelled" => "Cancelled",
+        "NoShow" => "No Show",
         _ => status,
       };
 }

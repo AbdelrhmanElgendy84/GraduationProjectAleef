@@ -14,6 +14,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Map<String, dynamic>? _results;
   bool _loading = false;
   String? _error;
+
   Future<void> _search(String q) async {
     if (q.trim().length < 2) {
       setState(() {
@@ -46,19 +47,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final groups = <(String, IconData, Color, List)>[
       (
-        "العيادات",
+        "Clinics",
         Icons.local_hospital_outlined,
         AppColors.primary,
         (_results?["clinics"] as List?) ?? []
       ),
       (
-        "األطباء",
+        "Doctors",
         Icons.person_outline,
         AppColors.info,
         (_results?["doctors"] as List?) ?? []
       ),
       (
-        "الخدمات",
+        "Services",
         Icons.medical_services_outlined,
         AppColors.accent,
         (_results?["services"] as List?) ?? []
@@ -73,7 +74,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           autofocus: true,
           onChanged: _search,
           decoration: const InputDecoration(
-            hintText: "ابحث... عن عيادة، طبيب أو خدمة",
+            hintText: "Search for a clinic, doctor, or service...",
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
@@ -87,10 +88,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ? Center(child: Text(_error!))
               : _results == null
                   ? const Center(
-                      child: Text("ابحث عن عيادة أو طبيب أو خدمة",
+                      child: Text("Search for a clinic, doctor, or service",
                           style: TextStyle(color: AppColors.ink400)))
                   : empty
-                      ? const Center(child: Text("مفيش نتائج"))
+                      ? const Center(child: Text("No results found"))
                       : ListView(
                           padding: const EdgeInsets.all(AppSpacing.screen),
                           children: [

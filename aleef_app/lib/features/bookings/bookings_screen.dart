@@ -13,18 +13,19 @@ class BookingsScreen extends ConsumerWidget {
         "Completed" => AppColors.ink400,
         _ => AppColors.ink600,
       };
-  String _ar(String s) => switch (s) {
-        "Pending" => "في االنتظار",
-        "Confirmed" => "مؤكد",
-        "Completed" => "منتهي",
-        "Cancelled" => "ملغي",
-        _ => "لم يحضر",
+  String _label(String s) => switch (s) {
+        "Pending" => "Pending",
+        "Confirmed" => "Confirmed",
+        "Completed" => "Completed",
+        "Cancelled" => "Cancelled",
+        _ => "No Show",
       };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bookings = ref.watch(bookingsProvider(null));
     return Scaffold(
-      appBar: AppBar(title: const Text("حجوزاتي")),
+      appBar: AppBar(title: const Text("My Bookings")),
       body: bookings.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
@@ -36,7 +37,7 @@ class BookingsScreen extends ConsumerWidget {
                     Icon(Icons.event_note_outlined,
                         size: 72, color: AppColors.ink400),
                     SizedBox(height: 16),
-                    Text("مفيش حجوزات", style: TextStyle(fontSize: 17)),
+                    Text("No bookings yet", style: TextStyle(fontSize: 17)),
                   ],
                 ),
               )
@@ -71,7 +72,7 @@ class BookingsScreen extends ConsumerWidget {
                                 decoration: BoxDecoration(
                                     color: _c(b.status).withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(999)),
-                                child: Text(_ar(b.status),
+                                child: Text(_label(b.status),
                                     style: TextStyle(
                                         fontSize: 11, color: _c(b.status))),
                               ),
@@ -104,12 +105,12 @@ class BookingsScreen extends ConsumerWidget {
                                   ":${b.scheduledAt.minute.toString().padLeft(2, "0")}",
                                   style: const TextStyle(fontSize: 13)),
                               const Spacer(),
-                              Text("${b.totalPrice.toInt()} جنيه",
+                              Text("${b.totalPrice.toInt()} EGP",
                                   style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.primary)),
                               const SizedBox(width: 6),
-                              const Icon(Icons.arrow_back_ios,
+                              const Icon(Icons.arrow_forward_ios,
                                   size: 12, color: AppColors.ink400),
                             ]),
                             const SizedBox(height: 4),

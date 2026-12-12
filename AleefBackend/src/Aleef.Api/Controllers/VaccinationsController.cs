@@ -126,9 +126,8 @@ if (next is not null)
 _db.Notifications.Add(new Notification
 {
 UserId = pet.UserId,
-Title = "ﻢﻴﻌﻄﺘﻟا ﻞﻴﺠﺴﺗ ﻢﺗ",
-Body = $"{dto.VaccineName} ـﻟ{pet.Name}. ﺔﻣدﺎﻘﻟا ﺔﻋﺮﺠﻟا "
-+ $"{next.Value:yyyy/MM/dd}",
+Title = "Vaccination Recorded",
+Body = $"{dto.VaccineName} for {pet.Name}. Next dose due: {next.Value:yyyy/MM/dd}",
 Type = "Vaccine",
 RelatedId = v.Id
 });
@@ -145,7 +144,7 @@ if (v is null) return NotFound();
 if (v.Pet.UserId != UserId && !IsAdmin) return Forbid();
 _db.Vaccinations.Remove(v);
 await _db.SaveChangesAsync();
-return Ok(new { message = "فﺬﺤﻟا ﻢﺗ" });
+return Ok(new { message = "Vaccination deleted." });
 }
 [HttpGet("schedule")]
 [AllowAnonymous]

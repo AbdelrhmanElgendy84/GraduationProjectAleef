@@ -56,21 +56,21 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text("الدفع التجريبي"),
+          title: const Text("Demo Payment"),
           content: Text(
-            " الخطة:${plan["nameAr"]}\n"
-            "المبلغ: ${plan["price"]} جنيه\n\n"
-            " دي، محاكاة دفع لمشروع التخرج"
-            "ومش. هيتم خصم أي فلوس حقيقية",
+            "Plan: ${plan["nameEn"] ?? plan["nameAr"]}\n"
+            "Amount: ${plan["price"]} EGP\n\n"
+            "This is a demo payment simulation for the graduation project. "
+            "No real money will be charged.",
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text("إلغاء"),
+              child: const Text("Cancel"),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text("تأكيد الدفع"),
+              child: const Text("Confirm Payment"),
             ),
           ],
         ),
@@ -89,7 +89,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("تم الدفع وتفعيل االشتراك"),
+          content: Text("Payment confirmed and subscription activated"),
           backgroundColor: AppColors.success,
         ),
       );
@@ -108,7 +108,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("خطط أليف")),
+      appBar: AppBar(title: const Text("Aleef Plans")),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -132,8 +132,8 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            "اشتراكك ${_current!["planCode"]} فعال\n"
-                            "متبقي ${_current!["daysLeft"]} يوم",
+                            "Your ${_current!["planCode"]} subscription is active\n"
+                            "${_current!["daysLeft"]} days remaining",
                           ),
                         ),
                       ],
@@ -170,7 +170,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: const Text(
-                              "األفضل قيمة",
+                              "Best Value",
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 11,
@@ -178,7 +178,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                             ),
                           ),
                         Text(
-                          plan["nameAr"] ?? "",
+                          plan["nameEn"] ?? plan["nameAr"] ?? "",
                           style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -196,7 +196,7 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                   color: AppColors.primary,
                                 ),
                               ),
-                              const TextSpan(text: "جنيه "),
+                              const TextSpan(text: " EGP"),
                             ],
                           ),
                         ),
@@ -236,8 +236,8 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                                   )
                                 : Text(
                                     code == "weekly"
-                                        ? "اشترك أسبوع"
-                                        : "اشترك شهر",
+                                        ? "Subscribe Weekly"
+                                        : "Subscribe Monthly",
                                   ),
                           ),
                         ],
@@ -246,8 +246,8 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
                   );
                 }),
                 const Text(
-                  " الدفع. الحالي تجريبي لمشروع التخرج"
-                  "ال. يتم إدخال أو تخزين بيانات بطاقات",
+                  "Current payment is a demo for the graduation project. "
+                  "No card details are entered or stored.",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.ink400,

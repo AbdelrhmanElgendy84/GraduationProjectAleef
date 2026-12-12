@@ -44,7 +44,7 @@ var n = await _db.Notifications
 if (n is null) return NotFound();
 n.IsRead = true;
 await _db.SaveChangesAsync();
-return Ok(new { message = "ﻢﺗ" });
+return Ok(new { message = "Marked as read." });
 }
 [HttpPatch("read-all")]
 public async Task<IActionResult> ReadAll()
@@ -52,7 +52,7 @@ public async Task<IActionResult> ReadAll()
 await _db.Notifications
 .Where(n => n.UserId == UserId && !n.IsRead)
    .ExecuteUpdateAsync(s => s.SetProperty(n => n.IsRead, true));
-return Ok(new { message = "ءوﺮﻘﻤﻛ ﻞﻜﻟا ﻢﻴﻠﻌﺗ ﻢﺗ" });
+return Ok(new { message = "All notifications marked as read." });
 }
 [HttpDelete("{id:guid}")]
 public async Task<IActionResult> Delete(Guid id)
@@ -62,7 +62,7 @@ var n = await _db.Notifications
 if (n is null) return NotFound();
 _db.Notifications.Remove(n);
 await _db.SaveChangesAsync();
-return Ok(new { message = "فﺬﺤﻟا ﻢﺗ" });
+return Ok(new { message = "Notification deleted." });
 }
 }
 

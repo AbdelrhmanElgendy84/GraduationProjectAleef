@@ -1,7 +1,10 @@
+import "package:dio/dio.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../core/network/api_client.dart";
+import "../../core/network/providers.dart";
 import "../../core/theme/app_theme.dart";
+import "../../models/models.dart";
 
 class AiAssessmentScreen extends ConsumerStatefulWidget {
   final String? petId;
@@ -13,6 +16,7 @@ class AiAssessmentScreen extends ConsumerStatefulWidget {
 class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
   final _answer = TextEditingController();
   String? _assessmentId;
+  String? _selectedPetId;
   String _question = "";
   int _step = 0;
   int _total = 5;
@@ -20,21 +24,32 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
   bool _completed = false;
   Map<String, dynamic>? _result;
   final List<Map<String, String>> _messages = [];
+
   @override
   void initState() {
     super.initState();
+    _selectedPetId = widget.petId;
     _start();
   }
 
   Future<void> _start() async {
     try {
+      String? petId = _selectedPetId;
+      if (petId == null) {
+        final pets = await ref.read(petsProvider.future);
+        if (pets.isNotEmpty) {
+          petId = pets.first.id;
+          _selectedPetId = petId;
+        }
+      }
       final response = await ref.read(dioProvider).post(
         "/ai-assessments/start",
-        data: {"petId": widget.petId},
+        data: {"petId": petId},
       );
       final data = Map<String, dynamic>.from(response.data);
       setState(() {
         _assessmentId = data["id"].toString();
+        _selectedPetId ??= data["petId"]?.toString();
         _question = data["question"] ?? "";
         _step = data["currentStep"] ?? 1;
         _total = data["totalSteps"] ?? 5;
@@ -47,8 +62,11 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
     } catch (e) {
       setState(() => _loading = false);
       if (!mounted) return;
+      final isPaywall = e is DioException && e.response?.statusCode == 402;
       final message = parseError(e);
-      if (message.contains("التقييمات المجانية") || message.contains("402")) {
+      if (isPaywall ||
+          message.contains("free assessments") ||
+          message.contains("402")) {
         _showSubscriptionRequired();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -81,7 +99,7 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
           _loading = false;
           _messages.add({
             "sender": "assistant",
-            "text": data["recommendation"] ?? "تم. االنتهاء من التقييم",
+            "text": data["recommendation"] ?? "Assessment complete.",
           });
         });
       } else {
@@ -111,22 +129,22 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text("محتاج اشتراك"),
+        title: const Text("Subscription Required"),
         content: const Text(
-          " استخدمت. التقييمات المجانية المتاحة لهذا الشهر"
-          "اشترك. أسبوعيًا أو شهريًا عشان تكمل",
+          "You have used all free assessments available for this month. "
+          "Subscribe weekly or monthly to continue.",
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("رجوع"),
+            child: const Text("Back"),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               Navigator.pushNamed(context, "/subscriptions");
             },
-            child: const Text("شوف الخطط"),
+            child: const Text("View Plans"),
           ),
         ],
       ),
@@ -144,10 +162,10 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
 
   String _urgencyText(String urgency) {
     return switch (urgency) {
-      "Emergency" => "طوارئ",
-      "High" => "خطورة مرتفعة",
-      "Medium" => "خطورة متوسطة",
-      _ => "خطورة منخفضة",
+      "Emergency" => "Emergency",
+      "High" => "High Risk",
+      "Medium" => "Moderate Risk",
+      _ => "Low Risk",
     };
   }
 
@@ -155,9 +173,15 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
   Widget build(BuildContext context) {
     final urgency = _result?["urgency"]?.toString() ?? "Low";
     final urgencyColor = _urgencyColor(urgency);
+    final petList = ref.watch(petsProvider).valueOrNull ?? const <Pet>[];
+    final activePet = petList
+        .where((p) => p.id == _selectedPetId)
+        .cast<Pet?>()
+        .firstOrNull;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text("تقييم األعراض"),
+        title: const Text("Symptom Assessment"),
       ),
       body: Column(
         children: [
@@ -166,12 +190,31 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
             color: AppColors.warning.withValues(alpha: 0.10),
             padding: const EdgeInsets.all(12),
             child: const Text(
-              " المساعد يقدم إرشادات أولية عامة وال يستبدل الكشف"
-              "عند. طبيب بيطري",
+              "The assistant provides general preliminary guidance and does not replace a licensed veterinarian.",
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12),
             ),
           ),
+          if (activePet != null)
+            Container(
+              width: double.infinity,
+              color: AppColors.primarySoft,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.pets, size: 16, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Text(
+                    "Assessing: ${activePet.name} (${activePet.species})",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primaryDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           if (!_completed && !_loading)
             LinearProgressIndicator(
               value: _total == 0 ? 0 : _step / _total,
@@ -211,7 +254,9 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
                       onPressed: () => Navigator.pushNamed(context, "/clinics"),
                       icon: const Icon(Icons.event_available),
                       label: Text(
-                        urgency == "Emergency" ? "اعرض أقرب طوارئ" : "احجز كشف",
+                        urgency == "Emergency"
+                            ? "Find Nearest Emergency"
+                            : "Book Checkup",
                       ),
                     ),
                   ],
@@ -273,7 +318,7 @@ class _AiAssessmentScreenState extends ConsumerState<AiAssessmentScreen> {
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _send(),
                         decoration: const InputDecoration(
-                          hintText: "اكتب... إجابتك",
+                          hintText: "Write your answer...",
                         ),
                       ),
                     ),

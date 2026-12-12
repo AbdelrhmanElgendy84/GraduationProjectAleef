@@ -70,7 +70,7 @@ class _PetProfileScreenState extends ConsumerState<PetProfileScreen>
     if (p == null) {
       return Scaffold(
           appBar: AppBar(),
-          body: const Center(child: Text("تعذر تحميل بيانات الحيوان")));
+          body: const Center(child: Text("Could not load pet profile")));
     }
     return Scaffold(
       body: NestedScrollView(
@@ -117,9 +117,10 @@ class _PetProfileScreenState extends ConsumerState<PetProfileScreen>
                       const SizedBox(height: 8),
                       Wrap(spacing: 8, children: [
                         _Chip(p.species),
-                        if (p.breed != null) _Chip(p.breed!),
+                        if (p.breed != null && p.breed!.isNotEmpty)
+                          _Chip(p.breed!),
                         _Chip(p.ageText),
-                        if (p.weightKg != null) _Chip("${p.weightKg} كجم"),
+                        if (p.weightKg != null) _Chip("${p.weightKg} kg"),
                       ]),
                     ],
                   ),
@@ -131,11 +132,12 @@ class _PetProfileScreenState extends ConsumerState<PetProfileScreen>
               labelColor: Colors.white,
               unselectedLabelColor: Colors.white70,
               indicatorColor: Colors.white,
+              isScrollable: true,
               tabs: const [
-                Tab(text: "نظرة عامة"),
-                Tab(text: "السجل الطبي"),
-                Tab(text: "التطعيمات"),
-                Tab(text: "المرفقات"),
+                Tab(text: "Overview"),
+                Tab(text: "Medical"),
+                Tab(text: "Vaccines"),
+                Tab(text: "Documents"),
               ],
             ),
           ),
@@ -173,19 +175,19 @@ class _OverviewTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <(String, String)>[
-      ("االسم", pet.name),
-      ("النوع", pet.species),
-      if (pet.breed != null) ("الساللة", pet.breed!),
-      ("الجنس", pet.gender == "Male" ? "أنثى" : "ذكر"),
+      ("Name", pet.name),
+      ("Species", pet.species),
+      if (pet.breed != null && pet.breed!.isNotEmpty) ("Breed", pet.breed!),
+      ("Gender", pet.gender == "Male" ? "Male" : "Female"),
       if (pet.birthDate != null)
         (
-          "تاريخ الميالد",
+          "Birth Date",
           "${pet.birthDate!.day}/${pet.birthDate!.month}/${pet.birthDate!.year}"
         ),
-      ("العمر", pet.ageText),
-      if (pet.weightKg != null) ("الوزن", "${pet.weightKg} كجم"),
-      if (pet.color != null) ("اللون", pet.color!),
-      ("التعقيم", pet.isNeutered ? "غير معقم" : "معقم"),
+      ("Age", pet.ageText),
+      if (pet.weightKg != null) ("Weight", "${pet.weightKg} kg"),
+      if (pet.color != null && pet.color!.isNotEmpty) ("Color", pet.color!),
+      ("Neutered", pet.isNeutered ? "Yes" : "No"),
     ];
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screen),
@@ -199,7 +201,7 @@ class _OverviewTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text("البيانات األساسية",
+              const Text("Basic Information",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 12),
               ...rows.map((r) => Padding(
@@ -220,12 +222,12 @@ class _OverviewTab extends StatelessWidget {
         ),
         if (pet.allergies != null && pet.allergies!.isNotEmpty) ...[
           const SizedBox(height: 14),
-          _Note(Icons.warning_amber_rounded, AppColors.warning, "حساسية",
+          _Note(Icons.warning_amber_rounded, AppColors.warning, "Allergies",
               pet.allergies!),
         ],
         if (pet.notes != null && pet.notes!.isNotEmpty) ...[
           const SizedBox(height: 14),
-          _Note(Icons.notes, AppColors.info, "مالحظات", pet.notes!),
+          _Note(Icons.notes, AppColors.info, "Notes", pet.notes!),
         ],
       ],
     );
@@ -281,7 +283,7 @@ class _DocumentsTab extends ConsumerWidget {
             await ref.read(dioProvider).post(
               "/medical/pets/$petId/documents",
               data: {
-                "title": "مستند",
+                "title": "Document",
                 "fileUrl": url,
                 "fileType": url.endsWith(".pdf") ? "pdf" : "image",
                 "fileSizeBytes": 0,
@@ -296,14 +298,15 @@ class _DocumentsTab extends ConsumerWidget {
           }
         },
         icon: const Icon(Icons.upload_file, color: Colors.white),
-        label: const Text("رفع مستند", style: TextStyle(color: Colors.white)),
+        label: const Text("Upload Document",
+            style: TextStyle(color: Colors.white)),
       ),
       body: docs.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
         data: (list) => list.isEmpty
             ? const Center(
-                child: Text("مفيش مستندات",
+                child: Text("No documents yet",
                     style: TextStyle(color: AppColors.ink400)))
             : GridView.builder(
                 padding: const EdgeInsets.all(AppSpacing.screen),

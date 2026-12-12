@@ -73,7 +73,7 @@ r.WeightKg, r.TemperatureC, r.DoctorNotes,
 r.FollowUpDate, r.CreatedAt,
 pet = new { r.Pet.Id, r.Pet.Name, r.Pet.Species },
 clinic = r.Booking.Clinic.Name,
-service = r.Booking.Service.NameAr,
+service = r.Booking.Service.NameEn ?? r.Booking.Service.NameAr,
 doctor = r.Booking.Doctor == null ? null : r.Booking.Doctor.FullName,
 medicines = meds.Select(m => new
 {
@@ -90,9 +90,9 @@ public async Task<IActionResult> Create(CreateRecordDto dto)
 var booking = await _db.Bookings
 .Include(b => b.Pet)
 .FirstOrDefaultAsync(b => b.Id == dto.BookingId);
-if (booking is null) return NotFound(new { message = "دﻮﺟﻮﻣ ﺮﻴﻏ ﺰﺠﺤﻟا" });
+if (booking is null) return NotFound(new { message = "Booking not found." });
 if (await _db.MedicalRecords.AnyAsync(r => r.BookingId == dto.BookingId))
-return BadRequest(new { message = "ﻞﻌﻔﻟﺎﺑ ﺰﺠﺤﻟا اﺬﻬﻟ ﻲﺒﻃ ﻞﺠﺳ ﺪﺟﻮﻳ" });
+return BadRequest(new { message = "A medical record already exists for this booking." });
 var record = new MedicalRecord
 {
 BookingId = booking.Id,
@@ -127,13 +127,13 @@ booking.Status = Domain.Enums.BookingStatus.Completed;
 _db.Notifications.Add(new Notification
 {
 UserId = booking.UserId,
-Title = "ﻲﺒﻄﻟا ﻞﺠﺴﻟا ﺔﻓﺎﺿإ ﻢﺗ",
-Body = $"ةرﺎﻳز ﻞﺠﺳ {booking.Pet.Name} ﻪﻔﻠﻣ ﻲﻓ ﻲﺘﻗﻮﻟد حﺎﺘﻣ",
+Title = "Medical Record Added",
+Body = $"A new visit record for {booking.Pet.Name} is now available in their profile.",
 Type = "Medical",
 RelatedId = record.Id
 });
 await _db.SaveChangesAsync();
-return Ok(new { record.Id, message = "ﻲﺒﻄﻟا ﻞﺠﺴﻟا ﻆﻔﺣ ﻢﺗ" });
+return Ok(new { record.Id, message = "Medical record saved." });
 }
 // -------- Documents --------
 [HttpGet("pets/{petId:guid}/documents")]
@@ -174,6 +174,6 @@ if (doc is null) return NotFound();
 if (doc.Pet.UserId != UserId && !IsAdmin) return Forbid();
 _db.PetDocuments.Remove(doc);
 await _db.SaveChangesAsync();
-return Ok(new { message = "فﺬﺤﻟا ﻢﺗ" });
+return Ok(new { message = "Document deleted." });
 }
 }

@@ -15,6 +15,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _email = TextEditingController();
   final _pass = TextEditingController();
   bool _obscure = true;
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
@@ -26,22 +27,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 40),
-              Container(
-                height: 88,
-                width: 88,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLite,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: const Icon(
-                  Icons.pets,
-                  size: 44,
-                  color: AppColors.primary,
+              Center(
+                child: Container(
+                  height: 88,
+                  width: 88,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLite,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: const Icon(
+                    Icons.pets,
+                    size: 44,
+                    color: AppColors.primary,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
               const Text(
-                "أليف",
+                "Aleef",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 28,
@@ -51,7 +54,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               const SizedBox(height: 6),
               const Text(
-                "رعاية حيوانك في مكان واحد",
+                "All-in-one care for your pet",
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.ink600),
               ),
@@ -60,7 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  hintText: "الإيميل أو رقم الموبايل",
+                  hintText: "Email or Phone Number",
                   prefixIcon: Icon(Icons.person_outline),
                 ),
               ),
@@ -69,7 +72,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 controller: _pass,
                 obscureText: _obscure,
                 decoration: InputDecoration(
-                  hintText: "كلمة المرور",
+                  hintText: "Password",
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -90,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       builder: (_) => const ForgotPasswordScreen(),
                     ),
                   ),
-                  child: const Text("نسيت كلمة المرور؟"),
+                  child: const Text("Forgot password?"),
                 ),
               ),
               if (auth.error != null) ...[
@@ -135,7 +138,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text("تسجيل الدخول"),
+                    : const Text("Sign In"),
               ),
               const SizedBox(height: 16),
               TextButton(
@@ -143,13 +146,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   context,
                   MaterialPageRoute(builder: (_) => const RegisterScreen()),
                 ),
-                child: const Text("مش عندك حساب؟ سجل دلوقتي"),
+                child: const Text("Don't have an account? Register now"),
               ),
               const SizedBox(height: 24),
               const Divider(),
               const SizedBox(height: 8),
               const Text(
-                "حسابات تجريبية",
+                "Demo Accounts",
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: AppColors.ink400),
               ),

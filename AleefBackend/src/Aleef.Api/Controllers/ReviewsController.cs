@@ -19,14 +19,14 @@ private Guid UserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)
 public async Task<IActionResult> Create(CreateReviewDto dto)
 {
 if (dto.Rating is < 1 or > 5)
-return BadRequest(new { message = "5 ﻰﻟإ 1 ﻦﻣ ﻢﻴﻴﻘﺘﻟا" });
+return BadRequest(new { message = "Rating must be between 1 and 5." });
 var booking = await _db.Bookings
 .FirstOrDefaultAsync(b => b.Id == dto.BookingId && b.UserId == UserId);
 if (booking is null) return NotFound();
 if (booking.Status != BookingStatus.Completed)
-return BadRequest(new { message = "ةرﺎﻳﺰﻟا ءﺎﻬﺘﻧا ﺪﻌﺑ حﺎﺘﻣ ﻢﻴﻴﻘﺘﻟا" });
+return BadRequest(new { message = "Reviews are only available after the visit is completed." });
 if (await _db.Reviews.AnyAsync(r => r.BookingId == dto.BookingId))
-return BadRequest(new { message = "ﻞﺒﻗ ﻦﻣ ةرﺎﻳﺰﻟا هﺬﻫ ﻢﻴﻴﻘﺗ ﻢﺗ" });
+return BadRequest(new { message = "This visit has already been reviewed." });
 var review = new Review
 {
 BookingId = booking.Id,
@@ -50,7 +50,7 @@ clinic.AverageRating = Math.Round((decimal)stats.Avg, 2);
 clinic.TotalReviews = stats.Count;
 await _db.SaveChangesAsync();
 }
-return Ok(new { review.Id, message = "ﻚﻤﻴﻴﻘﺗ ﻰﻠﻋ اًﺮﻜﺷ" });
+return Ok(new { review.Id, message = "Thank you for your review!" });
 }
 [HttpGet("clinics/{clinicId:guid}")]
 [AllowAnonymous]

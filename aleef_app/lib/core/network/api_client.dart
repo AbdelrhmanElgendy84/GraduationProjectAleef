@@ -13,7 +13,7 @@ const _configuredApiBaseUrl = String.fromEnvironment("API_BASE_URL");
 String get kBaseUrl {
   if (_configuredApiBaseUrl.isNotEmpty) return _configuredApiBaseUrl;
   if (kIsWeb || defaultTargetPlatform == TargetPlatform.windows) {
-    return "http://localhost:5000/api";
+    return "http://192.168.1.14:5000/api";
   }
   return "http://10.0.2.2:5000/api";
 }
@@ -60,9 +60,9 @@ String parseError(Object e) {
       return data["message"].toString();
     }
     if (e.type == DioExceptionType.connectionError) {
-      return "تأكد من االتصال بالسيرفر";
+      return "Could not connect to the server. Please check your connection.";
     }
-    return "حصل خطأ، حاول تاني";
+    return "Something went wrong. Please try again.";
   }
-  return "حصل خطأ غير متوقع";
+  return "An unexpected error occurred.";
 }

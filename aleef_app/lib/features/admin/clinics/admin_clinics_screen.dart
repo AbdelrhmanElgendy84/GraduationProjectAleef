@@ -39,7 +39,7 @@ class _AdminClinicsScreenState extends ConsumerState<AdminClinicsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text("إدارة العيادات")),
+        appBar: AppBar(title: const Text("Manage Clinics")),
         floatingActionButton: FloatingActionButton(
           backgroundColor: AppColors.primary,
           onPressed: () => _open(),
@@ -70,8 +70,8 @@ class _AdminClinicsScreenState extends ConsumerState<AdminClinicsScreen> {
                             style:
                                 const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text("${c["city"]} · "
-                            "${c["bookingsCount"]} حجز · "
-                            "${c["doctorsCount"]} طبيب"),
+                            "${c["bookingsCount"]} bookings · "
+                            "${c["doctorsCount"]} doctors"),
                         trailing:
                             Row(mainAxisSize: MainAxisSize.min, children: [
                           Switch(
@@ -138,7 +138,7 @@ class _ClinicFormScreenState extends ConsumerState<ClinicFormScreen> {
     final lng = double.tryParse(_lng.text);
     if (_name.text.trim().isEmpty || lat == null || lng == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("اكتب االسم وإحداثيات صحيحة")));
+          const SnackBar(content: Text("Enter a valid name and coordinates")));
       return;
     }
     setState(() => _saving = true);
@@ -185,44 +185,44 @@ class _ClinicFormScreenState extends ConsumerState<ClinicFormScreen> {
       );
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(_isEdit ? "إضافة عيادة" : "تعديل العيادة")),
+        appBar: AppBar(title: Text(_isEdit ? "Edit Clinic" : "Add Clinic")),
         body: ListView(
           padding: const EdgeInsets.all(AppSpacing.screen),
           children: [
-            _f(_name, "اسم العيادة"),
-            _f(_address, "العنوان"),
-            _f(_city, "المدينة"),
-            _f(_phone, "رقم الهاتف", TextInputType.phone),
+            _f(_name, "Clinic Name"),
+            _f(_address, "Address"),
+            _f(_city, "City"),
+            _f(_phone, "Phone Number", TextInputType.phone),
             Row(children: [
-              Expanded(child: _f(_lat, "خط العرض", TextInputType.number)),
+              Expanded(child: _f(_lat, "Latitude", TextInputType.number)),
               const SizedBox(width: 10),
-              Expanded(child: _f(_lng, "خط الطول", TextInputType.number)),
+              Expanded(child: _f(_lng, "Longitude", TextInputType.number)),
             ]),
             Row(children: [
-              Expanded(child: _f(_open, "( الفتحHH:mm)")),
+              Expanded(child: _f(_open, "Opens (HH:mm)")),
               const SizedBox(width: 10),
-              Expanded(child: _f(_close, "( اإلغالقHH:mm)")),
+              Expanded(child: _f(_close, "Closes (HH:mm)")),
             ]),
             DropdownButtonFormField<int>(
               initialValue: _slot,
-              decoration: const InputDecoration(labelText: "مدة الكشف"),
+              decoration:
+                  const InputDecoration(labelText: "Appointment Duration"),
               items: [15, 20, 30, 45, 60]
-                  .map((d) =>
-                      DropdownMenuItem(value: d, child: Text("$dدقيقة ")))
+                  .map((d) => DropdownMenuItem(value: d, child: Text("$d min")))
                   .toList(),
               onChanged: (v) => setState(() => _slot = v!),
             ),
             SwitchListTile(
               value: _emergency,
               onChanged: (v) => setState(() => _emergency = v),
-              title: const Text(" ساعة24طوارئ "),
+              title: const Text("24h Emergency"),
               activeThumbColor: AppColors.primary,
               contentPadding: EdgeInsets.zero,
             ),
             SwitchListTile(
               value: _home,
               onChanged: (v) => setState(() => _home = v),
-              title: const Text("زيارة منزلية"),
+              title: const Text("Home Visit"),
               activeThumbColor: AppColors.primary,
               contentPadding: EdgeInsets.zero,
             ),
@@ -235,7 +235,7 @@ class _ClinicFormScreenState extends ConsumerState<ClinicFormScreen> {
                       width: 20,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white))
-                  : Text(_isEdit ? "إضافة العيادة" : "حفظ التعديالت"),
+                  : Text(_isEdit ? "Save Changes" : "Add Clinic"),
             ),
           ],
         ),

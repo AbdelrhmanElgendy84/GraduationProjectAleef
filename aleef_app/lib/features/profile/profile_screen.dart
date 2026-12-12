@@ -10,7 +10,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
     return Scaffold(
-      appBar: AppBar(title: const Text("حسابي")),
+      appBar: AppBar(title: const Text("My Profile")),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screen),
         children: [
@@ -43,8 +43,8 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(Icons.event_note_outlined),
-                  title: const Text("حجوزاتي"),
-                  trailing: const Icon(Icons.arrow_back_ios, size: 14),
+                  title: const Text("My Bookings"),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const BookingsScreen()),
@@ -53,12 +53,12 @@ class ProfileScreen extends ConsumerWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.phone_outlined),
-                  title: Text(user?.phoneNumber ?? "لم يحدد"),
+                  title: Text(user?.phoneNumber ?? "Not set"),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.location_city_outlined),
-                  title: Text(user?.city ?? "لم تحدد المدينة"),
+                  title: Text(user?.city ?? "City not set"),
                 ),
               ],
             ),
@@ -70,9 +70,12 @@ class ProfileScreen extends ConsumerWidget {
               side: const BorderSide(color: AppColors.error),
               minimumSize: const Size.fromHeight(50),
             ),
-            onPressed: () => ref.read(authProvider.notifier).logout(),
+            onPressed: () {
+              ref.read(authProvider.notifier).logout();
+              ref.invalidate(petsProvider);
+            },
             icon: const Icon(Icons.logout),
-            label: const Text("تسجيل الخروج"),
+            label: const Text("Sign Out"),
           ),
         ],
       ),

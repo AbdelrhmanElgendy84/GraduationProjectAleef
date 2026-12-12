@@ -111,7 +111,7 @@ page = 1)
             user = new { b.User.Id, b.User.FullName, b.User.PhoneNumber },
             pet = new { b.Pet.Name, b.Pet.Species },
             clinic = b.Clinic.Name,
-            service = b.Service.NameAr
+            service = b.Service.NameEn ?? b.Service.NameAr
          })
          .ToListAsync();
       return Ok(new { total, page, items });
@@ -122,7 +122,7 @@ page = 1)
       var b = await _db.Bookings.FindAsync(id);
       if (b is null) return NotFound();
       if (!Enum.TryParse<BookingStatus>(dto.Status, true, out var s))
-         return BadRequest(new { message = "ﺔﺤﻴﺤﺻ ﺮﻴﻏ ﺔﻟﺎﺣ" });
+         return BadRequest(new { message = "Invalid booking status." });
       b.Status = s;
       await _db.SaveChangesAsync();
       return Ok(new { b.Id, status = b.Status.ToString() });

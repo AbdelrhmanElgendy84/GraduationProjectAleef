@@ -15,11 +15,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _phone = TextEditingController();
   final _pass = TextEditingController();
   final _city = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text("إنشاء حساب")),
+      appBar: AppBar(title: const Text("Create Account")),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.screen),
         child: Column(
@@ -28,7 +29,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             TextField(
               controller: _name,
               decoration: const InputDecoration(
-                hintText: "االسم بالكامل",
+                hintText: "Full Name",
                 prefixIcon: Icon(Icons.person_outline),
               ),
             ),
@@ -37,7 +38,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
-                hintText: "اإليميل",
+                hintText: "Email",
                 prefixIcon: Icon(Icons.mail_outline),
               ),
             ),
@@ -46,7 +47,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               controller: _phone,
               keyboardType: TextInputType.phone,
               decoration: const InputDecoration(
-                hintText: "رقم الموبايل",
+                hintText: "Phone Number",
                 prefixIcon: Icon(Icons.phone_outlined),
               ),
             ),
@@ -54,7 +55,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             TextField(
               controller: _city,
               decoration: const InputDecoration(
-                hintText: "المدينة",
+                hintText: "City",
                 prefixIcon: Icon(Icons.location_city_outlined),
               ),
             ),
@@ -63,7 +64,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               controller: _pass,
               obscureText: true,
               decoration: const InputDecoration(
-                hintText: "كلمة المرور",
+                hintText: "Password",
                 prefixIcon: Icon(Icons.lock_outline),
               ),
             ),
@@ -94,7 +95,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text("إنشاء الحساب"),
+                  : const Text("Create Account"),
             ),
           ],
         ),

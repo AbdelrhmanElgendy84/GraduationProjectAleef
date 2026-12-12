@@ -30,17 +30,17 @@ class _AdminShellState extends State<AdminShell> {
           onTap: (v) => setState(() => _i = v),
           items: const [
             BottomNavigationBarItem(
-                icon: Icon(Icons.dashboard_outlined), label: "لوحة التحكم"),
+                icon: Icon(Icons.dashboard_outlined), label: "Dashboard"),
             BottomNavigationBarItem(
-                icon: Icon(Icons.people_outline), label: "المستخدمين"),
+                icon: Icon(Icons.people_outline), label: "Users"),
             BottomNavigationBarItem(
-                icon: Icon(Icons.event_note_outlined), label: "الحجوزات"),
+                icon: Icon(Icons.event_note_outlined), label: "Bookings"),
             BottomNavigationBarItem(
-                icon: Icon(Icons.local_hospital_outlined), label: "العيادات"),
+                icon: Icon(Icons.local_hospital_outlined), label: "Clinics"),
             BottomNavigationBarItem(
                 icon: Icon(Icons.smart_toy_outlined), label: "AI"),
             BottomNavigationBarItem(
-                icon: Icon(Icons.bar_chart_outlined), label: "التقارير"),
+                icon: Icon(Icons.bar_chart_outlined), label: "Reports"),
           ],
         ),
       );
@@ -53,10 +53,13 @@ class AdminDashboard extends ConsumerWidget {
     final data = ref.watch(adminDashboardProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text("لوحة التحكم"),
+        title: const Text("Admin Dashboard"),
         actions: [
           IconButton(
-              onPressed: () => ref.read(authProvider.notifier).logout(),
+              onPressed: () {
+                ref.read(authProvider.notifier).logout();
+                ref.invalidate(petsProvider);
+              },
               icon: const Icon(Icons.logout)),
         ],
       ),
@@ -70,24 +73,22 @@ class AdminDashboard extends ConsumerWidget {
           mainAxisSpacing: 12,
           childAspectRatio: 1.35,
           children: [
-            _Stat("المستخدمين", "${d["totalUsers"]}", Icons.people,
-                AppColors.info),
-            _Stat("الحيوانات", "${d["totalPets"]}", Icons.pets,
-                AppColors.primary),
-            _Stat("العيادات", "${d["totalClinics"]}", Icons.local_hospital,
+            _Stat("Users", "${d["totalUsers"]}", Icons.people, AppColors.info),
+            _Stat("Pets", "${d["totalPets"]}", Icons.pets, AppColors.primary),
+            _Stat("Clinics", "${d["totalClinics"]}", Icons.local_hospital,
                 AppColors.accent),
-            _Stat("كل الحجوزات", "${d["totalBookings"]}", Icons.event_note,
+            _Stat("Total Bookings", "${d["totalBookings"]}", Icons.event_note,
                 AppColors.success),
-            _Stat("حجوزات اليوم", "${d["todayBookings"]}", Icons.today,
+            _Stat("Today's Bookings", "${d["todayBookings"]}", Icons.today,
                 AppColors.warning),
-            _Stat("في االنتظار", "${d["pendingBookings"]}",
-                Icons.pending_actions, AppColors.info),
-            _Stat("الإيرادات", "${d["totalRevenue"]} ج", Icons.payments,
+            _Stat("Pending", "${d["pendingBookings"]}", Icons.pending_actions,
+                AppColors.info),
+            _Stat("Revenue", "${d["totalRevenue"]} EGP", Icons.payments,
                 AppColors.success),
-            _Stat(" محادثاتAI", "${d["aiConversations"]}", Icons.smart_toy,
+            _Stat("AI Chats", "${d["aiConversations"]}", Icons.smart_toy,
                 AppColors.primary),
-            _Stat("حاالت عاجلة", "${d["urgentAiCases"]}", Icons.warning_amber,
-                AppColors.error),
+            _Stat("Urgent AI Cases", "${d["urgentAiCases"]}",
+                Icons.warning_amber, AppColors.error),
           ],
         ),
       ),
@@ -135,7 +136,7 @@ class AdminUsers extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final users = ref.watch(adminUsersProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text("المستخدمين")),
+      appBar: AppBar(title: const Text("Users")),
       body: users.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
@@ -155,7 +156,7 @@ class AdminUsers extends ConsumerWidget {
                 title: Text(u["fullName"],
                     style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text("${u["phoneNumber"]}\n"
-                    "${u["petsCount"]} حيوان · ${u["bookingsCount"]} حجز"),
+                    "${u["petsCount"]} pets · ${u["bookingsCount"]} bookings"),
                 isThreeLine: true,
                 trailing: u["isBlocked"] == true
                     ? const Icon(Icons.block, color: AppColors.error)
@@ -176,7 +177,7 @@ class AdminBookings extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(adminBookingsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text("كل الحجوزات")),
+      appBar: AppBar(title: const Text("All Bookings")),
       body: items.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
@@ -214,11 +215,12 @@ class AdminAiChats extends ConsumerWidget {
         "Medium" => AppColors.info,
         _ => AppColors.success,
       };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final chats = ref.watch(adminAiProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text("محادثات المساعد الذكي")),
+      appBar: AppBar(title: const Text("AI Conversations")),
       body: chats.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
@@ -245,7 +247,7 @@ class AdminAiChats extends ConsumerWidget {
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 14)),
                 subtitle: Text(
-                    "${c["user"]["fullName"]} · ${c["messageCount"]} رسالة"),
+                    "${c["user"]["fullName"]} · ${c["messageCount"]} messages"),
                 trailing: c["isFlaggedForReview"] == true
                     ? const Icon(Icons.flag, color: AppColors.error, size: 18)
                     : null,
@@ -274,7 +276,7 @@ class AdminAiDetail extends ConsumerWidget {
       return res.data as Map<String, dynamic>;
     }));
     return Scaffold(
-      appBar: AppBar(title: const Text("تفاصيل المحادثة")),
+      appBar: AppBar(title: const Text("Conversation Details")),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
@@ -288,13 +290,13 @@ class AdminAiDetail extends ConsumerWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(" المستخدم:${d["user"]["fullName"]}",
+                    Text("User: ${d["user"]["fullName"]}",
                         style: const TextStyle(fontWeight: FontWeight.bold)),
-                    Text(" الموبايل:${d["user"]["phoneNumber"]}",
+                    Text("Phone: ${d["user"]["phoneNumber"]}",
                         style: const TextStyle(fontSize: 12)),
                     if (d["pet"] != null)
                       Text(
-                          " الحيوان:${d["pet"]["name"]} (${d["pet"]["species"]})",
+                          "Pet: ${d["pet"]["name"]} (${d["pet"]["species"]})",
                           style: const TextStyle(fontSize: 12)),
                   ]),
             ),
@@ -307,7 +309,7 @@ class AdminAiDetail extends ConsumerWidget {
                   final isUser = m["sender"] == "User";
                   return Align(
                     alignment:
-                        isUser ? Alignment.centerLeft : Alignment.centerRight,
+                        isUser ? Alignment.centerRight : Alignment.centerLeft,
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 10),
                       padding: const EdgeInsets.all(12),

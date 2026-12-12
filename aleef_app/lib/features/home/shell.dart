@@ -20,6 +20,7 @@ class _AppShellState extends State<AppShell> {
     AiChatScreen(),
     ProfileScreen(),
   ];
+
   @override
   Widget build(BuildContext context) => Scaffold(
         body: _pages[_index],
@@ -30,27 +31,27 @@ class _AppShellState extends State<AppShell> {
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home),
-              label: "الرئيسية",
+              label: "Home",
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.pets_outlined),
               activeIcon: Icon(Icons.pets),
-              label: "حيواناتي",
+              label: "My Pets",
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.local_hospital_outlined),
               activeIcon: Icon(Icons.local_hospital),
-              label: "العيادات",
+              label: "Clinics",
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.smart_toy_outlined),
               activeIcon: Icon(Icons.smart_toy),
-              label: "المساعد",
+              label: "Assistant",
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
               activeIcon: Icon(Icons.person),
-              label: "حسابي",
+              label: "Profile",
             ),
           ],
         ),

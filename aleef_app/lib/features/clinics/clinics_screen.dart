@@ -31,7 +31,7 @@ class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
         setState(() {
-          _error = "فّعل خدمة الموقع في الجهاز";
+          _error = "Please enable location services on your device";
           _loading = false;
         });
         return;
@@ -43,7 +43,7 @@ class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
       if (p == LocationPermission.denied ||
           p == LocationPermission.deniedForever) {
         setState(() {
-          _error = "محتاج إذن الموقع لعرض العيادات القريبة";
+          _error = "Location permission is required to show nearby clinics";
           _loading = false;
         });
         return;
@@ -55,7 +55,7 @@ class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = "تعذر تحديد الموقع";
+        _error = "Unable to determine your location";
         _loading = false;
       });
     }
@@ -68,7 +68,7 @@ class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
     }
     if (_error != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text("العيادات القريبة")),
+        appBar: AppBar(title: const Text("Nearby Clinics")),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
@@ -85,7 +85,7 @@ class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
                 const SizedBox(height: 20),
                 ElevatedButton(
                   onPressed: _locate,
-                  child: const Text("حاول تاني"),
+                  child: const Text("Try Again"),
                 ),
               ],
             ),
@@ -98,7 +98,7 @@ class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
     );
     return Scaffold(
       appBar: AppBar(
-        title: const Text("العيادات القريبة"),
+        title: const Text("Nearby Clinics"),
         actions: [
           IconButton(onPressed: _locate, icon: const Icon(Icons.refresh)),
         ],
@@ -107,7 +107,7 @@ class _ClinicsScreenState extends ConsumerState<ClinicsScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
         data: (list) => list.isEmpty
-            ? const Center(child: Text("مفيش عيادات في النطاق ده"))
+            ? const Center(child: Text("No clinics found in this area"))
             : ListView.separated(
                 padding: const EdgeInsets.all(AppSpacing.screen),
                 itemCount: list.length,
@@ -179,7 +179,7 @@ class _ClinicCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        "${clinic.distanceKm} كم",
+                        "${clinic.distanceKm} km",
                         style: const TextStyle(
                           fontSize: 11,
                           color: AppColors.primary,
@@ -215,7 +215,7 @@ class _ClinicCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: const Text(
-                        " ساعة24طوارئ ",
+                        "24h Emergency",
                         style: TextStyle(fontSize: 10, color: AppColors.error),
                       ),
                     ),
@@ -231,7 +231,7 @@ class _ClinicCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: const Text(
-                        "زيارة منزلية",
+                        "Home Visit",
                         style: TextStyle(fontSize: 10, color: AppColors.info),
                       ),
                     ),
@@ -250,7 +250,7 @@ class _ClinicCard extends StatelessWidget {
                         ),
                       ),
                       icon: const Icon(Icons.directions, size: 18),
-                      label: const Text("االتجاهات"),
+                      label: const Text("Directions"),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -265,7 +265,7 @@ class _ClinicCard extends StatelessWidget {
                           builder: (_) => BookingScreen(clinic: clinic),
                         ),
                       ),
-                      child: const Text("احجز"),
+                      child: const Text("Book"),
                     ),
                   ),
                 ],

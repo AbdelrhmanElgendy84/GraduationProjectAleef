@@ -18,11 +18,11 @@ class VaccinationsScreen extends ConsumerWidget {
         "Pending" => AppColors.info,
         _ => AppColors.success,
       };
-  String _ar(String s) => switch (s) {
-        "Overdue" => "متأخر",
-        "DueSoon" => "قريب",
-        "Pending" => "لم يبدأ",
-        _ => "تم",
+  String _label(String s) => switch (s) {
+        "Overdue" => "Overdue",
+        "DueSoon" => "Due Soon",
+        "Pending" => "Not Started",
+        _ => "Done",
       };
   IconData _icon(String s) => switch (s) {
         "Overdue" => Icons.error_outline,
@@ -30,6 +30,7 @@ class VaccinationsScreen extends ConsumerWidget {
         "Pending" => Icons.radio_button_unchecked,
         _ => Icons.check_circle_outline,
       };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final card = ref.watch(vaccinationCardProvider(petId));
@@ -38,7 +39,7 @@ class VaccinationsScreen extends ConsumerWidget {
         backgroundColor: AppColors.primary,
         onPressed: () => _addDialog(context, ref),
         icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text("سجّل تطعيم", style: TextStyle(color: Colors.white)),
+        label: const Text("Log Vaccine", style: TextStyle(color: Colors.white)),
       ),
       body: card.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -49,7 +50,7 @@ class VaccinationsScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screen),
             children: [
-              const Text("جدول التطعيمات",
+              const Text("Vaccination Schedule",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 12),
               ...schedule.map((s) {
@@ -91,7 +92,7 @@ class VaccinationsScreen extends ConsumerWidget {
                               decoration: BoxDecoration(
                                   color: color.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(999)),
-                              child: Text(_ar(status),
+                              child: Text(_label(status),
                                   style: TextStyle(
                                       fontSize: 10,
                                       color: color,
@@ -102,16 +103,16 @@ class VaccinationsScreen extends ConsumerWidget {
                           if (due != null)
                             Text(
                                 status == "Done"
-                                    ? " الجرعة: القادمة${due.day}/${due.month}/${due.year}"
-                                    : " موعد: الجرعة${due.day}/${due.month}/${due.year}",
+                                    ? "Next dose: ${due.day}/${due.month}/${due.year}"
+                                    : "Due date: ${due.day}/${due.month}/${due.year}",
                                 style: const TextStyle(
                                     fontSize: 12, color: AppColors.ink400)),
                           if (s["daysLeft"] != null) ...[
                             const SizedBox(height: 2),
                             Text(
                                 (s["daysLeft"] as int) < 0
-                                    ? "متأخر ${(s["daysLeft"] as int).abs()} يوم"
-                                    : "بعد ${s["daysLeft"]} يوم",
+                                    ? "Overdue by ${(s["daysLeft"] as int).abs()} days"
+                                    : "In ${s["daysLeft"]} days",
                                 style: TextStyle(fontSize: 11, color: color)),
                           ],
                           if (s["notes"] != null) ...[
@@ -127,11 +128,11 @@ class VaccinationsScreen extends ConsumerWidget {
                 );
               }),
               const SizedBox(height: 24),
-              const Text("سجل التطعيمات المسجلة",
+              const Text("Recorded Vaccinations",
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               const SizedBox(height: 12),
               if (history.isEmpty)
-                const Text("لم يُسجَّل أي تطعيم بعد",
+                const Text("No vaccinations recorded yet",
                     style: TextStyle(color: AppColors.ink400)),
               ...history.map((h) {
                 final d = DateTime.parse(h["administeredAt"]);
@@ -169,7 +170,7 @@ class VaccinationsScreen extends ConsumerWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text("القادمة",
+                          const Text("Next",
                               style: TextStyle(
                                   fontSize: 10, color: AppColors.ink400)),
                           Text(() {
@@ -216,12 +217,12 @@ class VaccinationsScreen extends ConsumerWidget {
                     color: AppColors.border,
                     borderRadius: BorderRadius.circular(999))),
             const SizedBox(height: 16),
-            const Text("تسجيل تطعيم",
+            const Text("Log Vaccination",
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(hintText: "اسم التطعيم")),
+                decoration: const InputDecoration(hintText: "Vaccine Name")),
             const SizedBox(height: 10),
             InkWell(
               onTap: () async {
@@ -233,7 +234,8 @@ class VaccinationsScreen extends ConsumerWidget {
                 if (d != null) setState(() => given = d);
               },
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: "تاريخ التطعيم"),
+                decoration:
+                    const InputDecoration(labelText: "Administration Date"),
                 child: Text("${given.day}/${given.month}/${given.year}"),
               ),
             ),
@@ -241,12 +243,12 @@ class VaccinationsScreen extends ConsumerWidget {
             TextField(
                 controller: batchCtrl,
                 decoration:
-                    const InputDecoration(hintText: "رقم التشغيلة (اختياري)")),
+                    const InputDecoration(hintText: "Batch Number (optional)")),
             const SizedBox(height: 10),
             TextField(
                 controller: clinicCtrl,
                 decoration:
-                    const InputDecoration(hintText: "اسم العيادة (اختياري)")),
+                    const InputDecoration(hintText: "Clinic Name (optional)")),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () async {
@@ -266,7 +268,7 @@ class VaccinationsScreen extends ConsumerWidget {
                   if (ctx.mounted) Navigator.pop(ctx);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("تم تسجيل التطعيم")));
+                        const SnackBar(content: Text("Vaccination recorded")));
                   }
                 } catch (e) {
                   if (ctx.mounted) {
@@ -275,7 +277,7 @@ class VaccinationsScreen extends ConsumerWidget {
                   }
                 }
               },
-              child: const Text("حفظ"),
+              child: const Text("Save"),
             ),
           ]),
         ),

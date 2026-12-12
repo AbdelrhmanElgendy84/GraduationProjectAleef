@@ -11,17 +11,18 @@ class FirstAidScreen extends ConsumerWidget {
         "Medium" => AppColors.info,
         _ => AppColors.success,
       };
-  String _ar(String urgency) => switch (urgency) {
-        "Emergency" => "طوارئ",
-        "High" => "عاجل",
-        "Medium" => "متوسط",
-        _ => "بسيط",
+  String _label(String urgency) => switch (urgency) {
+        "Emergency" => "Emergency",
+        "High" => "Urgent",
+        "Medium" => "Moderate",
+        _ => "Low",
       };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final guides = ref.watch(firstAidProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text("اإلسعافات األولية")),
+      appBar: AppBar(title: const Text("First Aid Guides")),
       body: guides.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text("$e")),
@@ -52,11 +53,11 @@ class FirstAidScreen extends ConsumerWidget {
                     child: Icon(Icons.healing, color: c, size: 22),
                   ),
                   title: Text(
-                    g["titleAr"],
+                    g["titleEn"] ?? g["titleAr"] ?? "",
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
-                    _ar(g["urgency"]),
+                    _label(g["urgency"]),
                     style: TextStyle(color: c, fontSize: 12),
                   ),
                   children: [

@@ -1,12 +1,14 @@
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "../../core/network/api_client.dart";
+import "../../core/network/providers.dart";
 import "../../core/theme/app_theme.dart";
 import "../../models/models.dart";
 import "../clinics/clinics_screen.dart";
 
 class AiChatScreen extends ConsumerStatefulWidget {
-  const AiChatScreen({super.key});
+  final String? initialPetId;
+  const AiChatScreen({super.key, this.initialPetId});
   @override
   ConsumerState<AiChatScreen> createState() => _AiChatScreenState();
 }
@@ -16,22 +18,34 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   final _scroll = ScrollController();
   final List<AiMessage> _messages = [];
   String? _conversationId;
+  String? _selectedPetId;
   bool _sending = false;
   String _urgency = "Low";
   bool _shouldBook = false;
+
   @override
   void initState() {
     super.initState();
-    _messages.add(
-      AiMessage(
-        sender: "Ai",
-        content: "أهالً. بك في المساعد الذكي ألليف\n\n"
-            " قولي إيه اللي حصل لحيوانك وأنا هساعدك بخطوات اإلسعافات األولية"
-            "وأقولك. إذا كان الزم تروح العيادة فورًا\n\n"
-            "مثال: قطتي بتترجع من امبارح ومش بتاكل",
-        sentAt: DateTime.now(),
-      ),
-    );
+    _selectedPetId = widget.initialPetId;
+    _resetChat();
+  }
+
+  void _resetChat() {
+    _conversationId = null;
+    _urgency = "Low";
+    _shouldBook = false;
+    _messages
+      ..clear()
+      ..add(
+        AiMessage(
+          sender: "Ai",
+          content: "Welcome to the Aleef Smart Assistant!\n\n"
+              "Tell me what is happening with your pet and I will guide you with first-aid steps "
+              "and let you know if you need to visit a clinic right away.\n\n"
+              "Example: My cat has been vomiting since yesterday and won't eat.",
+          sentAt: DateTime.now(),
+        ),
+      );
   }
 
   Future<void> _send() async {
@@ -48,7 +62,13 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
     try {
       final dio = ref.read(dioProvider);
       final res = _conversationId == null
-          ? await dio.post("/ai/conversations", data: {"firstMessage": text})
+          ? await dio.post(
+              "/ai/conversations",
+              data: {
+                "petId": _selectedPetId,
+                "firstMessage": text,
+              },
+            )
           : await dio.post(
               "/ai/conversations/$_conversationId/messages",
               data: {"content": text},
@@ -90,26 +110,40 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           );
         }
       });
+
   Color get _urgencyColor => switch (_urgency) {
         "Emergency" => AppColors.error,
         "High" => AppColors.warning,
         "Medium" => AppColors.info,
         _ => AppColors.success,
       };
-  String get _urgencyAr => switch (_urgency) {
-        "Emergency" => "طوارئ",
-        "High" => "خطورة عالية",
-        "Medium" => "متوسط",
-        _ => "بسيط",
+  String get _urgencyLabel => switch (_urgency) {
+        "Emergency" => "Emergency",
+        "High" => "High Risk",
+        "Medium" => "Moderate",
+        _ => "Low",
       };
+
   @override
   Widget build(BuildContext context) {
+    final pets = ref.watch(petsProvider);
+    final petList = pets.valueOrNull ?? const <Pet>[];
+    if (_selectedPetId == null && petList.isNotEmpty) {
+      _selectedPetId = petList.first.id;
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text("المساعد الذكي"),
+        title: const Text("AI Smart Assistant"),
         actions: [
+          if (_conversationId != null)
+            IconButton(
+              tooltip: "New Chat",
+              onPressed: () => setState(_resetChat),
+              icon: const Icon(Icons.refresh),
+            ),
           Padding(
-            padding: const EdgeInsets.only(left: 12),
+            padding: const EdgeInsets.only(right: 12),
             child: Center(
               child: Container(
                 padding: const EdgeInsets.symmetric(
@@ -121,7 +155,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  _urgencyAr,
+                  _urgencyLabel,
                   style: TextStyle(
                     color: _urgencyColor,
                     fontSize: 12,
@@ -135,6 +169,44 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
       ),
       body: Column(
         children: [
+          if (petList.isNotEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: const BoxDecoration(
+                color: AppColors.primarySoft,
+                border: Border(bottom: BorderSide(color: AppColors.border)),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    const Icon(Icons.pets, size: 16, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    const Text(
+                      "Pet:",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink600,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    for (final p in petList)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          label: Text("${p.name} (${p.species})"),
+                          selected: _selectedPetId == p.id,
+                          onSelected: _conversationId != null
+                              ? null
+                              : (_) => setState(() => _selectedPetId = p.id),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           if (_shouldBook)
             Container(
               width: double.infinity,
@@ -150,7 +222,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
-                      "الحالة تحتاج طبيب",
+                      "This condition needs a veterinarian",
                       style: TextStyle(fontSize: 13),
                     ),
                   ),
@@ -159,7 +231,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                       context,
                       MaterialPageRoute(builder: (_) => const ClinicsScreen()),
                     ),
-                    child: const Text("أقرب عيادة"),
+                    child: const Text("Nearby Clinics"),
                   ),
                 ],
               ),
@@ -172,7 +244,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
               itemBuilder: (_, i) {
                 if (i == _messages.length) {
                   return const Align(
-                    alignment: Alignment.centerRight,
+                    alignment: Alignment.centerLeft,
                     child: Padding(
                       padding: EdgeInsets.all(12),
                       child: SizedBox(
@@ -186,7 +258,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 final m = _messages[i];
                 return Align(
                   alignment:
-                      m.isUser ? Alignment.centerLeft : Alignment.centerRight,
+                      m.isUser ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(14),
@@ -227,7 +299,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                       minLines: 1,
                       maxLines: 4,
                       decoration: const InputDecoration(
-                        hintText: "اكتب... األعراض هنا",
+                        hintText: "Describe symptoms here...",
                       ),
                       onSubmitted: (_) => _send(),
                     ),

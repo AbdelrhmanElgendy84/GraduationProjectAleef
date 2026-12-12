@@ -20,12 +20,13 @@ class NotificationsScreen extends ConsumerWidget {
         "Payment" => AppColors.success,
         _ => AppColors.ink400,
       };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(notificationsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text("اإلشعارات"),
+        title: const Text("Notifications"),
         actions: [
           TextButton(
             onPressed: () async {
@@ -33,7 +34,7 @@ class NotificationsScreen extends ConsumerWidget {
               ref.invalidate(notificationsProvider);
               ref.invalidate(unreadCountProvider);
             },
-            child: const Text("قراءة الكل", style: TextStyle(fontSize: 13)),
+            child: const Text("Mark all read", style: TextStyle(fontSize: 13)),
           ),
         ],
       ),
@@ -48,7 +49,7 @@ class NotificationsScreen extends ConsumerWidget {
                 Icon(Icons.notifications_off_outlined,
                     size: 70, color: AppColors.ink400),
                 SizedBox(height: 14),
-                Text("مفيش إشعارات", style: TextStyle(fontSize: 16)),
+                Text("No notifications", style: TextStyle(fontSize: 16)),
               ]),
             );
           }
@@ -65,7 +66,7 @@ class NotificationsScreen extends ConsumerWidget {
                 direction: DismissDirection.endToStart,
                 background: Container(
                     color: AppColors.error,
-                    alignment: Alignment.centerLeft,
+                    alignment: Alignment.centerRight,
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child:
                         const Icon(Icons.delete_outline, color: Colors.white)),
@@ -148,10 +149,10 @@ class NotificationsScreen extends ConsumerWidget {
 
   String _timeAgo(DateTime d) {
     final diff = DateTime.now().difference(d);
-    if (diff.inMinutes < 1) return "اآلن";
-    if (diff.inMinutes < 60) return "منذ ${diff.inMinutes} دقيقة";
-    if (diff.inHours < 24) return "منذ ${diff.inHours} ساعة";
-    if (diff.inDays < 7) return "منذ ${diff.inDays} يوم";
+    if (diff.inMinutes < 1) return "Just now";
+    if (diff.inMinutes < 60) return "${diff.inMinutes}m ago";
+    if (diff.inHours < 24) return "${diff.inHours}h ago";
+    if (diff.inDays < 7) return "${diff.inDays}d ago";
     return "${d.day}/${d.month}/${d.year}";
   }
 }

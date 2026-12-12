@@ -80,7 +80,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Text("تأكيد الحجز"),
+                : const Text("Confirm Booking"),
           ),
         ),
       ),
@@ -88,7 +88,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
         padding: const EdgeInsets.all(AppSpacing.screen),
         children: [
           const Text(
-            "اختر الحيوان",
+            "Select Pet",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
@@ -110,7 +110,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
           ),
           const SizedBox(height: 20),
           const Text(
-            "اختر الخدمة",
+            "Select Service",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
@@ -122,9 +122,9 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                   .map(
                     (s) => RadioListTile<String>(
                       value: s["id"].toString(),
-                      title: Text(s["nameAr"]),
+                      title: Text(s["nameEn"] ?? s["nameAr"] ?? ""),
                       subtitle: Text(
-                        "${s["price"]} جنيه · ${s["durationMinutes"]} دقيقة",
+                        "${s["price"]} EGP · ${s["durationMinutes"]} min",
                       ),
                       activeColor: AppColors.primary,
                       contentPadding: EdgeInsets.zero,
@@ -136,7 +136,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
           const SizedBox(height: 20),
           if (doctors.isNotEmpty) ...[
             const Text(
-              "اختر الطبيب (اختياري)",
+              "Select Doctor (optional)",
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
@@ -156,7 +156,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
             const SizedBox(height: 20),
           ],
           const Text(
-            "اختر اليوم",
+            "Select Day",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
@@ -195,15 +195,8 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                           ),
                         ),
                         Text(
-                          [
-                            "أح",
-                            "سب",
-                            "جم",
-                            "خم",
-                            "أر",
-                            "ثل",
-                            "إث"
-                          ][d.weekday - 1],
+                          ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][
+                              d.weekday - 1],
                           style: TextStyle(
                             fontSize: 11,
                             color: sel ? Colors.white70 : AppColors.ink400,
@@ -218,7 +211,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
           ),
           const SizedBox(height: 20),
           const Text(
-            "اختر الوقت",
+            "Select Time",
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 10),
@@ -285,7 +278,8 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text("تم إنشاء الحجز بنجاح")));
+        ).showSnackBar(
+            const SnackBar(content: Text("Booking created successfully")));
         Navigator.pop(context);
       }
     } catch (e) {

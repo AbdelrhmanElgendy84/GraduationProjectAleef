@@ -15,6 +15,7 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   void _go(BuildContext c, Widget w) =>
       Navigator.push(c, MaterialPageRoute(builder: (_) => w));
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
@@ -45,7 +46,7 @@ class HomeScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text("أهالً بك",
+                      const Text("Welcome back",
                           style:
                               TextStyle(fontSize: 12, color: AppColors.ink400)),
                       Text(user?.fullName ?? "",
@@ -98,7 +99,7 @@ class HomeScreen extends ConsumerWidget {
                                   fontSize: 13, fontWeight: FontWeight.w600))),
                       TextButton(
                           onPressed: () => _go(context, const ClinicsScreen()),
-                          child: const Text("احجز")),
+                          child: const Text("Book")),
                     ]),
                   );
                 },
@@ -126,19 +127,19 @@ class HomeScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("المساعد الذكي",
+                          Text("AI Smart Assistant",
                               style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 17,
                                   fontWeight: FontWeight.bold)),
                           SizedBox(height: 4),
-                          Text("وصف األعراض واحصل على إسعافات أولية فورية",
+                          Text("Describe symptoms & get instant first-aid steps",
                               style: TextStyle(
                                   color: Colors.white70, fontSize: 12)),
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_back_ios,
+                    const Icon(Icons.arrow_forward_ios,
                         color: Colors.white, size: 16),
                   ]),
                 ),
@@ -147,24 +148,24 @@ class HomeScreen extends ConsumerWidget {
               Row(children: [
                 _Quick(
                     Icons.emergency_outlined,
-                    "إسعافات أولية",
+                    "First Aid",
                     AppColors.error,
                     () => _go(context, const FirstAidScreen())),
                 const SizedBox(width: 12),
-                _Quick(Icons.near_me_outlined, "عيادات قريبة", AppColors.info,
+                _Quick(Icons.near_me_outlined, "Nearby Clinics", AppColors.info,
                     () => _go(context, const ClinicsScreen())),
                 const SizedBox(width: 12),
-                _Quick(Icons.event_note_outlined, "حجوزاتي", AppColors.accent,
-                    () => _go(context, const BookingsScreen())),
+                _Quick(Icons.event_note_outlined, "My Bookings",
+                    AppColors.accent, () => _go(context, const BookingsScreen())),
               ]),
               const SizedBox(height: 12),
               Row(children: [
-                _Quick(Icons.health_and_safety_outlined, "ضارعألا مييقت",
+                _Quick(Icons.health_and_safety_outlined, "Symptom Check",
                     AppColors.primary, () {
                   Navigator.pushNamed(context, "/ai-assessment");
                 }),
                 const SizedBox(width: 12),
-                _Quick(Icons.workspace_premium_outlined, "كارتشالا",
+                _Quick(Icons.workspace_premium_outlined, "Subscriptions",
                     AppColors.accent, () {
                   Navigator.pushNamed(context, "/subscriptions");
                 }),
@@ -172,7 +173,7 @@ class HomeScreen extends ConsumerWidget {
                 const Expanded(child: SizedBox.shrink()),
               ]),
               const SizedBox(height: 24),
-              const Text("حيواناتي",
+              const Text("My Pets",
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               SizedBox(
@@ -183,7 +184,7 @@ class HomeScreen extends ConsumerWidget {
                   error: (e, _) => Text("$e"),
                   data: (list) => list.isEmpty
                       ? const Center(
-                          child: Text("لسه مضفتش حيوان",
+                          child: Text("No pets added yet",
                               style: TextStyle(color: AppColors.ink400)))
                       : ListView.separated(
                           scrollDirection: Axis.horizontal,
@@ -219,7 +220,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text("حجوزاتي القادمة",
+              const Text("Upcoming Bookings",
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               bookings.when(
@@ -235,7 +236,7 @@ class HomeScreen extends ConsumerWidget {
                       child: Padding(
                         padding: EdgeInsets.all(20),
                         child: Center(
-                            child: Text("مفيش حجوزات قادمة",
+                            child: Text("No upcoming bookings",
                                 style: TextStyle(color: AppColors.ink400))),
                       ),
                     );
@@ -253,7 +254,7 @@ class HomeScreen extends ConsumerWidget {
                                   title: Text(b.clinicName),
                                   subtitle:
                                       Text("${b.petName} · ${b.serviceName}"),
-                                  trailing: Text(b.statusAr,
+                                  trailing: Text(b.statusLabel,
                                       style: const TextStyle(fontSize: 12)),
                                 ),
                               ),

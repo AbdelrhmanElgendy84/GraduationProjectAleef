@@ -42,7 +42,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       );
       setState(() {
         _codeSent = true;
-        _message = "لو البريد مسجل، هيوصلك كود صالح لمدة 10 دقائق.";
+        _message =
+            "If this email is registered, a verification code valid for 10 minutes has been sent.";
       });
     } on DioException catch (error) {
       setState(() => _error = parseError(error));
@@ -68,7 +69,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("تم تغيير كلمة المرور. سجّل دخولك.")),
+        const SnackBar(
+            content: Text("Password updated. Please sign in with your new password.")),
       );
       Navigator.pop(context);
     } on DioException catch (error) {
@@ -81,12 +83,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("استعادة كلمة المرور")),
+      appBar: AppBar(title: const Text("Reset Password")),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screen),
         children: [
           const Text(
-            "اكتب بريدك الإلكتروني لإرسال كود استعادة مؤقت.",
+            "Enter your email address to receive a temporary reset code.",
             style: TextStyle(color: AppColors.ink600),
           ),
           const SizedBox(height: 20),
@@ -95,7 +97,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             enabled: !_codeSent && !_busy,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(
-              labelText: "البريد الإلكتروني",
+              labelText: "Email Address",
               prefixIcon: Icon(Icons.email_outlined),
             ),
           ),
@@ -106,7 +108,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               keyboardType: TextInputType.number,
               maxLength: 6,
               decoration: const InputDecoration(
-                labelText: "كود الاستعادة",
+                labelText: "Reset Code",
                 prefixIcon: Icon(Icons.pin_outlined),
               ),
             ),
@@ -114,7 +116,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               controller: _password,
               obscureText: true,
               decoration: const InputDecoration(
-                labelText: "كلمة المرور الجديدة (8 أحرف على الأقل)",
+                labelText: "New Password (at least 8 characters)",
                 prefixIcon: Icon(Icons.lock_outline),
               ),
             ),
@@ -143,7 +145,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       color: Colors.white,
                     ),
                   )
-                : Text(_codeSent ? "تغيير كلمة المرور" : "إرسال كود الاستعادة"),
+                : Text(_codeSent ? "Reset Password" : "Send Reset Code"),
           ),
         ],
       ),

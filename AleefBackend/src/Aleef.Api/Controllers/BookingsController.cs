@@ -21,14 +21,14 @@ public class BookingsController : ControllerBase
    {
       var pet = await _db.Pets.FirstOrDefaultAsync(p => p.Id == dto.PetId && p.UserId
 == UserId);
-      if (pet is null) return BadRequest(new { message = "دﻮﺟﻮﻣ ﺮﻴﻏ ناﻮﻴﺤﻟا" });
+      if (pet is null) return BadRequest(new { message = "Pet not found." });
       var service = await _db.ClinicServices.FindAsync(dto.ServiceId);
-      if (service is null) return BadRequest(new { message = "ةدﻮﺟﻮﻣ ﺮﻴﻏ ﺔﻣﺪﺨﻟا" });
+      if (service is null) return BadRequest(new { message = "Service not found." });
       var conflict = await _db.Bookings.AnyAsync(b =>
          b.ClinicId == dto.ClinicId &&
          b.ScheduledAt == dto.ScheduledAt &&
          b.Status != BookingStatus.Cancelled);
-      if (conflict) return BadRequest(new { message = "ﺮﺧآ ﺖﻗو ﺮﺘﺧا ،زﻮﺠﺤﻣ ﺪﻋﻮﻤﻟا" });
+      if (conflict) return BadRequest(new { message = "This time slot is already booked. Please choose another time." });
       var count = await _db.Bookings.CountAsync();
       var booking = new Booking
       {
@@ -49,8 +49,8 @@ public class BookingsController : ControllerBase
       _db.Notifications.Add(new Notification
       {
          UserId = UserId,
-         Title = "ﺰﺠﺤﻟا ءﺎﺸﻧإ ﻢﺗ",
-         Body = $"ﻢﻗر كﺰﺠﺣ {booking.BookingNumber} ﺪﻴﻛﺄﺘﻟا رﺎﻈﺘﻧا ﻲﻓ",
+         Title = "Booking Created",
+         Body = $"Your booking {booking.BookingNumber} is pending confirmation.",
          Type = "Booking",
          RelatedId = booking.Id
       });
@@ -85,7 +85,7 @@ b.Clinic.PhoneNumber,
                     b.Clinic.Latitude, b.Clinic.Longitude },
          Doctor = b.Doctor == null ? null : new { b.Doctor.Id, b.Doctor.FullName,
 b.Doctor.Specialization },
-         Service = new { b.Service.Id, b.Service.NameAr, b.Service.Price }
+         Service = new { b.Service.Id, b.Service.NameAr, b.Service.NameEn, b.Service.Price }
       }));
    }
    [HttpGet("{id:guid}")]
@@ -105,11 +105,11 @@ b.Doctor.Specialization },
 UserId);
       if (b is null) return NotFound();
       if (b.Status is BookingStatus.Completed or BookingStatus.Cancelled)
-         return BadRequest(new { message = "ﺰﺠﺤﻟا اﺬﻫ ءﺎﻐﻟإ ﻦﻜﻤﻳ ﻻ" });
+         return BadRequest(new { message = "This booking cannot be cancelled." });
       b.Status = BookingStatus.Cancelled;
       b.CancelReason = dto.Reason;
       await _db.SaveChangesAsync();
-      return Ok(new { message = "ﺰﺠﺤﻟا ءﺎﻐﻟإ ﻢﺗ" });
+      return Ok(new { message = "Booking cancelled." });
    }
 }
 public record CancelDto(string? Reason);

@@ -17,12 +17,12 @@ public async Task<IActionResult> Upload(IFormFile file, [FromQuery] string folde
 "general")
 {
 if (file is null || file.Length == 0)
-return BadRequest(new { message = "ﻒﻠﻣ رﺎﻴﺘﺧا ﻢﺘﻳ ﻢﻟ" });
+return BadRequest(new { message = "No file was selected." });
 if (file.Length > MaxBytes)
-return BadRequest(new { message = "ﺎﺠﻴﻣ 8 ﻦﻣ ﺮﺒﻛأ ﻒﻠﻤﻟا ﻢﺠﺣ" });
+return BadRequest(new { message = "File size exceeds 8 MB." });
 var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
 if (!Allowed.Contains(ext))
-return BadRequest(new { message = "مﻮﻋﺪﻣ ﺮﻴﻏ ﻒﻠﻤﻟا عﻮﻧ" });
+return BadRequest(new { message = "Unsupported file type." });
 var safeFolder = string.Join("_",
 folder.Split(Path.GetInvalidFileNameChars()));
 var root = Path.Combine(

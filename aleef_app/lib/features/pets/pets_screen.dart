@@ -11,7 +11,7 @@ class PetsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pets = ref.watch(petsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text("حيواناتي")),
+      appBar: AppBar(title: const Text("My Pets")),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
         onPressed: () => Navigator.push(
@@ -31,7 +31,7 @@ class PetsScreen extends ConsumerWidget {
                     const Icon(Icons.pets, size: 72, color: AppColors.ink400),
                     const SizedBox(height: 16),
                     const Text(
-                      "لسه مضفتش حيوانك",
+                      "No pets added yet",
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -39,7 +39,7 @@ class PetsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      "ضيف حيوانك عشان تقدر تحجز وتتابع سجله",
+                      "Add your pet to book clinics and track their health",
                       style: TextStyle(color: AppColors.ink400),
                     ),
                     const SizedBox(height: 20),
@@ -51,7 +51,7 @@ class PetsScreen extends ConsumerWidget {
                         context,
                         MaterialPageRoute(builder: (_) => const AddPetScreen()),
                       ),
-                      child: const Text("ضيف حيوان"),
+                      child: const Text("Add Pet"),
                     ),
                   ],
                 ),
@@ -81,9 +81,9 @@ class PetsScreen extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       subtitle: Text(
-                        "${p.species}${p.breed != null ? " · ${p.breed}" : ""} · ${p.ageText}",
+                        "${p.species}${p.breed != null && p.breed!.isNotEmpty ? " · ${p.breed}" : ""} · ${p.ageText}",
                       ),
-                      trailing: const Icon(Icons.arrow_back_ios, size: 14),
+                      trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                       onTap: () => Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -98,7 +98,8 @@ class PetsScreen extends ConsumerWidget {
 }
 
 class AddPetScreen extends ConsumerStatefulWidget {
-  const AddPetScreen({super.key});
+  final bool isFirstPetFlow;
+  const AddPetScreen({super.key, this.isFirstPetFlow = false});
   @override
   ConsumerState<AddPetScreen> createState() => _AddPetScreenState();
 }
@@ -108,47 +109,134 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
   final _breed = TextEditingController();
   final _weight = TextEditingController();
   final _allergies = TextEditingController();
-  String _species = "قطة";
+  String _species = "Cat";
   String _gender = "Male";
   DateTime? _birth;
   bool _neutered = false;
   bool _saving = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _breed.dispose();
+    _weight.dispose();
+    _allergies.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_name.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please enter your pet's name")),
+      );
+      return;
+    }
+    setState(() => _saving = true);
+    try {
+      await ref.read(dioProvider).post(
+        "/pets",
+        data: {
+          "name": _name.text.trim(),
+          "species": _species,
+          "breed": _breed.text.trim().isEmpty ? null : _breed.text.trim(),
+          "gender": _gender,
+          "birthDate": _birth?.toIso8601String(),
+          "weightKg": double.tryParse(_weight.text),
+          "isNeutered": _neutered,
+          "allergies":
+              _allergies.text.trim().isEmpty ? null : _allergies.text.trim(),
+        },
+      );
+      ref.invalidate(petsProvider);
+      if (!widget.isFirstPetFlow && mounted) {
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(parseError(e))));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("إضافة حيوان")),
+      appBar: AppBar(
+        title: Text(widget.isFirstPetFlow ? "Register Your Pet" : "Add Pet"),
+        actions: widget.isFirstPetFlow
+            ? [
+                IconButton(
+                  tooltip: "Sign Out",
+                  icon: const Icon(Icons.logout),
+                  onPressed: () {
+                    ref.read(authProvider.notifier).logout();
+                    ref.invalidate(petsProvider);
+                  },
+                ),
+              ]
+            : null,
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screen),
         children: [
+          if (widget.isFirstPetFlow) ...[
+            Container(
+              margin: const EdgeInsets.only(bottom: 18),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.25),
+                ),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.pets, color: AppColors.primary),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      "Add your pet to save their profile so our AI assistant and vets can help you accurately.",
+                      style: TextStyle(fontSize: 13, color: AppColors.ink900),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           TextField(
             controller: _name,
-            decoration: const InputDecoration(hintText: "اسم الحيوان"),
+            decoration: const InputDecoration(hintText: "Pet Name"),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _species,
-            decoration: const InputDecoration(labelText: "النوع"),
+            decoration: const InputDecoration(labelText: "Species"),
             items: const [
-              "أخرى",
-              "أرنب",
-              "طائر",
-              "كلب",
-              "قطة",
+              "Cat",
+              "Dog",
+              "Bird",
+              "Rabbit",
+              "Other",
             ].map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
             onChanged: (v) => setState(() => _species = v!),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _breed,
-            decoration: const InputDecoration(hintText: "الساللة"),
+            decoration: const InputDecoration(hintText: "Breed (optional)"),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _gender,
-            decoration: const InputDecoration(labelText: "الجنس"),
+            decoration: const InputDecoration(labelText: "Gender"),
             items: const [
-              DropdownMenuItem(value: "Male", child: Text("ذكر")),
-              DropdownMenuItem(value: "Female", child: Text("أنثى")),
+              DropdownMenuItem(value: "Male", child: Text("Male")),
+              DropdownMenuItem(value: "Female", child: Text("Female")),
             ],
             onChanged: (v) => setState(() => _gender = v!),
           ),
@@ -156,7 +244,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
           TextField(
             controller: _weight,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(hintText: "الوزن بالكيلو"),
+            decoration: const InputDecoration(hintText: "Weight in kg"),
           ),
           const SizedBox(height: 12),
           InkWell(
@@ -170,10 +258,10 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
               if (d != null) setState(() => _birth = d);
             },
             child: InputDecorator(
-              decoration: const InputDecoration(labelText: "تاريخ الميالد"),
+              decoration: const InputDecoration(labelText: "Birth Date"),
               child: Text(
                 _birth == null
-                    ? "اختر التاريخ"
+                    ? "Select Date"
                     : "${_birth!.day}/${_birth!.month}/${_birth!.year}",
               ),
             ),
@@ -181,47 +269,19 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
           const SizedBox(height: 12),
           TextField(
             controller: _allergies,
-            decoration: const InputDecoration(hintText: "الحساسية إن وجدت"),
+            decoration:
+                const InputDecoration(hintText: "Allergies (if any)"),
           ),
           const SizedBox(height: 8),
           SwitchListTile(
             value: _neutered,
             onChanged: (v) => setState(() => _neutered = v),
-            title: const Text("معقم"),
+            title: const Text("Neutered / Spayed"),
             activeThumbColor: AppColors.primary,
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            onPressed: _saving
-                ? null
-                : () async {
-                    setState(() => _saving = true);
-                    try {
-                      await ref.read(dioProvider).post(
-                        "/pets",
-                        data: {
-                          "name": _name.text.trim(),
-                          "species": _species,
-                          "breed": _breed.text.trim(),
-                          "gender": _gender,
-                          "birthDate": _birth?.toIso8601String(),
-                          "weightKg": double.tryParse(_weight.text),
-                          "isNeutered": _neutered,
-                          "allergies": _allergies.text.trim(),
-                        },
-                      );
-                      ref.invalidate(petsProvider);
-                      if (context.mounted) Navigator.pop(context);
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(
-                          context,
-                        ).showSnackBar(SnackBar(content: Text(parseError(e))));
-                      }
-                    } finally {
-                      if (mounted) setState(() => _saving = false);
-                    }
-                  },
+            onPressed: _saving ? null : _save,
             child: _saving
                 ? const SizedBox(
                     height: 20,
@@ -231,7 +291,7 @@ class _AddPetScreenState extends ConsumerState<AddPetScreen> {
                       color: Colors.white,
                     ),
                   )
-                : const Text("حفظ"),
+                : Text(widget.isFirstPetFlow ? "Save & Continue" : "Save"),
           ),
         ],
       ),

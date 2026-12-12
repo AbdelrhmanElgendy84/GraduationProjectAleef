@@ -36,7 +36,7 @@ class AppRadius {
 
 class AppTheme {
   static ThemeData light() {
-    final base = GoogleFonts.cairoTextTheme();
+    final base = GoogleFonts.interTextTheme();
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.background,

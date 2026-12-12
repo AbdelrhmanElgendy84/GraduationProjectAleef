@@ -44,47 +44,50 @@ return Ok(new object[]
 new
 {
 code = "free",
-nameAr = "ﻲﻧﺎﺠﻣ",
+nameAr = "Free",
+nameEn = "Free",
 durationDays = 0,
 price = 0m,
 currency = "EGP",
 aiLimit = 3,
 features = new[]
 {
-"3 تﺎﻤﻴﻴﻘﺗ AI ﺎًﻳﺮﻬﺷ",
-"تادﺎﻴﻌﻟا ﻲﻓ ﺰﺠﺤﻟا",
-"تﺎﻧاﻮﻴﺤﻟا ةرادإ"
+"3 AI assessments per month",
+"Clinic appointment booking",
+"Pet profile management"
 }
 },
 new
 {
 code = "weekly",
-nameAr = "ﻲﻋﻮﺒﺳأ",
+nameAr = "Weekly",
+nameEn = "Weekly",
 durationDays = 7,
 price = WeeklyPrice,
 currency = "EGP",
 aiLimit = 30,
 features = new[]
 {
-"30 ﻢﻴﻴﻘﺗ AI",
-"ﻢﻋﺪﻟا ﺔﻳﻮﻟوأ",
-"تﺎﻤﻴﻴﻘﺗ ﻞﺠﺳ AI"
+"30 AI assessments",
+"Priority support",
+"Full AI assessment history"
 }
 },
 new
 {
 code = "monthly",
-nameAr = "يﺮﻬﺷ",
+nameAr = "Monthly",
+nameEn = "Monthly",
 durationDays = 30,
 price = MonthlyPrice,
 currency = "EGP",
 aiLimit = 150,
 features = new[]
 {
-"150 ﻢﻴﻴﻘﺗ AI",
-"ﻢﻋﺪﻟا ﺔﻳﻮﻟوأ",
-"تﺎﻤﻴﻴﻘﺗ ﻞﺠﺳ AI",
-"ﺔﻴﺤﺻ ﺮﻳرﺎﻘﺗ"
+"150 AI assessments",
+"Priority support",
+"Full AI assessment history",
+"Health reports"
 }
 }
 });
@@ -135,7 +138,7 @@ if (plan is not ("weekly" or "monthly"))
 {
 return BadRequest(new
 {
-message = "نﻮﻜﺗ نأ ﺐﺠﻳ ﺔﻄﺨﻟا weekly وأ monthly"
+message = "Plan must be weekly or monthly."
 });
 }
 var amount = plan == "weekly"
@@ -183,18 +186,18 @@ if (transaction.Status == "Paid")
 {
 return BadRequest(new
 {
-message = "ﻞﻌﻔﻟﺎﺑ ﺎﻫﺪﻴﻛﺄﺗ ﻢﺗ ﻊﻓﺪﻟا ﺔﻴﻠﻤﻋ"
+message = "This payment has already been confirmed."
 });
 }
 if (!dto.Success)
 {
 transaction.Status = "Failed";
 transaction.FailureReason =
-"ﺔﻴﺒﻳﺮﺠﺘﻟا ﻊﻓﺪﻟا ﺔﻴﻠﻤﻋ ﺾﻓر ﻢﺗ";
+"Mock payment was declined.";
 await _db.SaveChangesAsync(cancellationToken);
 return BadRequest(new
 {
-message = "ﺔﻴﺒﻳﺮﺠﺘﻟا ﻊﻓﺪﻟا ﺔﻴﻠﻤﻋ ﺖﻠﺸﻓ"
+message = "Mock payment failed."
 });
 }
 transaction.Status = "Paid";
@@ -227,7 +230,7 @@ _db.UserSubscriptions.Add(subscription);
 await _db.SaveChangesAsync(cancellationToken);
 return Ok(new
 {
-message = "كاﺮﺘﺷﻻا ﻞﻴﻌﻔﺗو ﻊﻓﺪﻟا ﻢﺗ",
+message = "Payment confirmed and subscription activated.",
 transactionId = transaction.Id,
 subscription.Id,
 subscription.PlanCode,

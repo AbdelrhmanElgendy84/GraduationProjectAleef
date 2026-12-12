@@ -18,16 +18,16 @@ class _AddReviewScreenState extends ConsumerState<AddReviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("قيّم زيارتك")),
+      appBar: AppBar(title: const Text("Rate Your Visit")),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screen),
         children: [
           const SizedBox(height: 20),
-          const Text("إزاي كانت تجربتك؟",
+          const Text("How was your experience?",
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          const Text("تقييمك بيساعد حيوانات تانية تالقي أحسن رعاية",
+          const Text("Your review helps other pet owners find the best care",
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.ink400, fontSize: 13)),
           const SizedBox(height: 32),
@@ -50,11 +50,11 @@ class _AddReviewScreenState extends ConsumerState<AddReviewScreen> {
           const SizedBox(height: 10),
           Text(
               switch (_rating) {
-                1 => "سيئ جدًا",
-                2 => "سيئ",
-                3 => "مقبول",
-                4 => "كويس",
-                _ => "ممتاز!",
+                1 => "Very Poor",
+                2 => "Poor",
+                3 => "Fair",
+                4 => "Good",
+                _ => "Excellent!",
               },
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -71,7 +71,7 @@ class _AddReviewScreenState extends ConsumerState<AddReviewScreen> {
             minLines: 3,
             maxLines: 6,
             decoration: const InputDecoration(
-                hintText: "شاركنا رأيك بالتفصيل (اختياري)"),
+                hintText: "Share your feedback in detail (optional)"),
           ),
           const SizedBox(height: 28),
           ElevatedButton(
@@ -82,7 +82,7 @@ class _AddReviewScreenState extends ConsumerState<AddReviewScreen> {
                     width: 20,
                     child: CircularProgressIndicator(
                         strokeWidth: 2, color: Colors.white))
-                : const Text("إرسال التقييم"),
+                : const Text("Submit Review"),
           ),
         ],
       ),
@@ -99,8 +99,8 @@ class _AddReviewScreenState extends ConsumerState<AddReviewScreen> {
       });
       ref.invalidate(bookingsProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text("شكرًا! على تقييمك")));
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Thank you for your review!")));
         Navigator.pop(context);
         Navigator.pop(context);
       }

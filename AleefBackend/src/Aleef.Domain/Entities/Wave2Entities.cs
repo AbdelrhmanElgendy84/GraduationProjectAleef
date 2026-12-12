@@ -24,7 +24,7 @@ public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 public class VaccineSchedule
 {
 public Guid Id { get; set; } = Guid.NewGuid();
-public string Species { get; set; } = "ﺔﻄﻗ";
+public string Species { get; set; } = "Cat";
 public string VaccineName { get; set; } = string.Empty;
 public int FirstDoseAgeWeeks { get; set; }
 public int RepeatEveryMonths { get; set; }

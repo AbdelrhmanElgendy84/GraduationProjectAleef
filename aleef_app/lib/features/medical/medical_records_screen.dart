@@ -26,11 +26,11 @@ class MedicalRecordsScreen extends ConsumerWidget {
                 children: [
                   Icon(Icons.folder_open, size: 70, color: AppColors.ink400),
                   SizedBox(height: 14),
-                  Text("السجل فاضي",
+                  Text("No medical records yet",
                       style:
                           TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                   SizedBox(height: 6),
-                  Text("هيتسجل هنا كل زيارة لحيوانك",
+                  Text("Each vet visit for your pet will appear here",
                       style: TextStyle(color: AppColors.ink400)),
                 ],
               ),
@@ -93,21 +93,21 @@ class MedicalRecordsScreen extends ConsumerWidget {
                                       fontSize: 12, color: AppColors.ink600)),
                               if (r["symptoms"] != null) ...[
                                 const SizedBox(height: 10),
-                                _Line("األعراض", r["symptoms"]),
+                                _Line("Symptoms", r["symptoms"]),
                               ],
                               if (r["treatment"] != null)
-                                _Line("العالج", r["treatment"]),
+                                _Line("Treatment", r["treatment"]),
                               if (r["weightKg"] != null ||
                                   r["temperatureC"] != null) ...[
                                 const SizedBox(height: 10),
                                 Row(children: [
                                   if (r["weightKg"] != null)
                                     _Vital(Icons.monitor_weight_outlined,
-                                        "${r["weightKg"]} كجم"),
+                                        "${r["weightKg"]} kg"),
                                   if (r["temperatureC"] != null) ...[
                                     const SizedBox(width: 10),
                                     _Vital(Icons.thermostat,
-                                        "${r["temperatureC"]} °م"),
+                                        "${r["temperatureC"]} °C"),
                                   ],
                                 ]),
                               ],
@@ -115,7 +115,7 @@ class MedicalRecordsScreen extends ConsumerWidget {
                                 const SizedBox(height: 12),
                                 const Divider(height: 1),
                                 const SizedBox(height: 10),
-                                const Text("الروشتة",
+                                const Text("Prescription",
                                     style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold)),
@@ -143,7 +143,7 @@ class MedicalRecordsScreen extends ConsumerWidget {
                                                 Text(
                                                     "${m["dosage"]} · "
                                                     "${m["frequency"]} · "
-                                                    "${m["durationDays"]} يوم",
+                                                    "${m["durationDays"]} days",
                                                     style: const TextStyle(
                                                         fontSize: 11,
                                                         color:
@@ -168,7 +168,7 @@ class MedicalRecordsScreen extends ConsumerWidget {
                                         size: 16, color: AppColors.accent),
                                     const SizedBox(width: 8),
                                     Text(
-                                        " متابعة:"
+                                        "Follow-up: "
                                         "${DateTime.parse(r["followUpDate"]).day}/"
                                         "${DateTime.parse(r["followUpDate"]).month}",
                                         style: const TextStyle(

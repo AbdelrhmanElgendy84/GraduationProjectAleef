@@ -14,7 +14,7 @@ class AdminWave4Screen extends ConsumerWidget {
     });
     final data = ref.watch(dashboard);
     return Scaffold(
-      appBar: AppBar(title: const Text("AIواالشتراكات ")),
+      appBar: AppBar(title: const Text("AI & Subscriptions")),
       body: data.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text(parseError(error))),
@@ -26,37 +26,37 @@ class AdminWave4Screen extends ConsumerWidget {
           childAspectRatio: 1.25,
           children: [
             _Card(
-              "االشتراكات النشطة",
+              "Active Subscriptions",
               "${value["activeSubscriptions"]}",
               Icons.verified_user,
               AppColors.success,
             ),
             _Card(
-              "اشتراكات أسبوعية",
+              "Weekly Plans",
               "${value["weeklySubscriptions"]}",
               Icons.date_range,
               AppColors.info,
             ),
             _Card(
-              "اشتراكات شهرية",
+              "Monthly Plans",
               "${value["monthlySubscriptions"]}",
               Icons.calendar_month,
               AppColors.primary,
             ),
             _Card(
-              "اإليرادات",
-              "${value["paidRevenue"]} ج",
+              "Paid Revenue",
+              "${value["paidRevenue"]} EGP",
               Icons.payments,
               AppColors.accent,
             ),
             _Card(
-              " تقييماتAI",
+              "AI Assessments",
               "${value["totalAssessments"]}",
               Icons.smart_toy,
               AppColors.info,
             ),
             _Card(
-              "حاالت الطوارئ",
+              "Emergency Cases",
               "${value["emergencyAssessments"]}",
               Icons.emergency,
               AppColors.error,

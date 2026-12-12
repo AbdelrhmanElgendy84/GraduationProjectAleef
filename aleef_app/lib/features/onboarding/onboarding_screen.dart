@@ -3,7 +3,8 @@ import "package:shared_preferences/shared_preferences.dart";
 import "../../core/theme/app_theme.dart";
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  final VoidCallback? onDone;
+  const OnboardingScreen({super.key, this.onDone});
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
@@ -12,19 +13,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _ctrl = PageController();
   int _page = 0;
   static const _pages = [
-    _OPage(Icons.pets, AppColors.primary, "أضف حيواناتك",
-        "سجّل بيانات حيوانك وتابع صحته في مكان واحد"),
-    _OPage(Icons.smart_toy_rounded, AppColors.info, "مساعد AI للإسعافات",
-        "صف الأعراض واحصل على خطوات إسعافات أولية فورًا"),
-    _OPage(Icons.local_hospital_rounded, AppColors.accent, "أقرب عيادة بيطرية",
-        "اكتشف العيادات القريبة منك واحجز موعد في دقيقة"),
-    _OPage(Icons.vaccines_rounded, AppColors.success, "تذكير التطعيمات",
-        "متنساش أي جرعة، هنفكّرك بموعد كل تطعيم"),
+    _OPage(Icons.smart_toy_rounded, AppColors.info, "AI First-Aid Assistant",
+        "Describe your pet's symptoms and get instant preliminary first-aid guidance"),
+    _OPage(Icons.pets, AppColors.primary, "Pet Health Profiles",
+        "Register your pet right after signing in to personalize AI guidance and vet records"),
+    _OPage(Icons.local_hospital_rounded, AppColors.accent, "Nearby Vet Clinics",
+        "Discover veterinary clinics near you and book appointments in seconds"),
+    _OPage(Icons.vaccines_rounded, AppColors.success, "Vaccination Reminders",
+        "Never miss a dose with smart vaccination schedules and reminders"),
   ];
+
   Future<void> _done() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool("onboarding_done", true);
-    if (mounted) Navigator.pushReplacementNamed(context, "/login");
+    if (!mounted) return;
+    if (widget.onDone != null) {
+      widget.onDone!();
+    } else {
+      Navigator.pushReplacementNamed(context, "/login");
+    }
   }
 
   @override
@@ -35,7 +42,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               alignment: AlignmentDirectional.topEnd,
               child: TextButton(
                 onPressed: _done,
-                child: const Text("تخطي",
+                child: const Text("Skip",
                     style: TextStyle(color: AppColors.ink400)),
               ),
             ),
@@ -77,7 +84,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     }
                   },
                   child: Text(
-                      _page == _pages.length - 1 ? "التالي" : "ابدأ دلوقتي"),
+                      _page == _pages.length - 1 ? "Get Started" : "Next"),
                 ),
               ]),
             ),

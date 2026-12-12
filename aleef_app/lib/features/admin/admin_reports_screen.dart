@@ -29,7 +29,7 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("التقارير"),
+        title: const Text("Reports"),
         bottom: TabBar(
           controller: _tab,
           isScrollable: true,
@@ -37,10 +37,10 @@ class _AdminReportsScreenState extends ConsumerState<AdminReportsScreen>
           unselectedLabelColor: AppColors.ink400,
           indicatorColor: AppColors.primary,
           tabs: const [
-            Tab(text: "الحجوزات"),
-            Tab(text: "الخدمات"),
-            Tab(text: " مساعدAI"),
-            Tab(text: "األنواع"),
+            Tab(text: "Bookings"),
+            Tab(text: "Services"),
+            Tab(text: "AI Assistant"),
+            Tab(text: "Species"),
           ],
         ),
       ),
@@ -75,13 +75,13 @@ class _DailyTab extends ConsumerWidget {
           padding: const EdgeInsets.all(AppSpacing.screen),
           children: [
             Row(children: [
-              _KpiCard("إجمالي الحجوزات", "$totalBookings", AppColors.info),
+              _KpiCard("Total Bookings", "$totalBookings", AppColors.info),
               const SizedBox(width: 12),
               _KpiCard(
-                  "الإيرادات", "${totalRevenue.toInt()} ج", AppColors.success),
+                  "Revenue", "${totalRevenue.toInt()} EGP", AppColors.success),
             ]),
             const SizedBox(height: 24),
-            const Text(" يوم)14الحجوزات اليومية )",
+            const Text("Daily Bookings (14 days)",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
             const SizedBox(height: 14),
             SizedBox(
@@ -134,7 +134,7 @@ class _DailyTab extends ConsumerWidget {
                   barTouchData: BarTouchData(
                     touchTooltipData: BarTouchTooltipData(
                       getTooltipItem: (group, _, rod, __) => BarTooltipItem(
-                          "${rod.toY.toInt()} حجز\n"
+                          "${rod.toY.toInt()} bookings\n"
                           "${list[group.x]["date"]}",
                           const TextStyle(color: Colors.white, fontSize: 11)),
                     ),
@@ -214,11 +214,11 @@ class _ServicesTab extends ConsumerWidget {
                     Expanded(
                         child: Text(e.value["service"] ?? "",
                             style: const TextStyle(fontSize: 14))),
-                    Text("${e.value["count"]} حجز",
+                    Text("${e.value["count"]} bookings",
                         style: const TextStyle(
                             fontSize: 13, color: AppColors.ink400)),
                     const SizedBox(width: 10),
-                    Text("${(e.value["revenue"] as num).toInt()} ج",
+                    Text("${(e.value["revenue"] as num).toInt()} EGP",
                         style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -241,11 +241,11 @@ class _AiUrgencyTab extends ConsumerWidget {
     "Medium": AppColors.info,
     "Low": AppColors.success,
   };
-  static const _urgencyAr = {
-    "Emergency": "طوارئ",
-    "High": "عاجل",
-    "Medium": "متوسط",
-    "Low": "بسيط",
+  static const _urgencyLabel = {
+    "Emergency": "Emergency",
+    "High": "Urgent",
+    "Medium": "Moderate",
+    "Low": "Low",
   };
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -260,7 +260,8 @@ class _AiUrgencyTab extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.screen),
           children: [
-            _KpiCard("محادثات تحولت لحجز", "$escalated", AppColors.primary),
+            _KpiCard("Chats Converted to Bookings", "$escalated",
+                AppColors.primary),
             const SizedBox(height: 20),
             SizedBox(
               height: 240,
@@ -305,9 +306,9 @@ class _AiUrgencyTab extends ConsumerWidget {
                           BoxDecoration(color: c, shape: BoxShape.circle)),
                   const SizedBox(width: 10),
                   Expanded(
-                      child: Text(_urgencyAr[u] ?? u,
+                      child: Text(_urgencyLabel[u] ?? u,
                           style: const TextStyle(fontSize: 14))),
-                  Text("${x["count"]} محادثة",
+                  Text("${x["count"]} chats",
                       style: TextStyle(
                           fontSize: 13, color: c, fontWeight: FontWeight.bold)),
                 ]),
@@ -347,7 +348,7 @@ class _SpeciesTab extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.screen),
           children: [
-            const Text("توزيع الحيوانات المسجلة",
+            const Text("Registered Pet Species",
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
             const SizedBox(height: 14),
             SizedBox(
