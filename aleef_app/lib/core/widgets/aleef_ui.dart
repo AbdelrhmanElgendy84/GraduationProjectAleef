@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+﻿import "package:flutter/material.dart";
 import "../theme/app_theme.dart";
 
 /// Aleef crest + wordmark matching the Figma splash screen.
@@ -12,11 +12,12 @@ class AleefLogo extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: size,
-          height: size,
-          child: CustomPaint(painter: _AleefCrestPainter()),
-        ),
+        Image.asset(
+  "assets/images/aleef_log.png",
+  width: size,
+  height: size,
+  fit: BoxFit.contain,
+),
         if (showWordmark) ...[
           const SizedBox(height: 8),
           Row(
@@ -1000,3 +1001,5 @@ class AleefSuccessDialog extends StatelessWidget {
     );
   }
 }
+
+
