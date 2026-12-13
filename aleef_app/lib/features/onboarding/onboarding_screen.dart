@@ -1,7 +1,6 @@
 import "package:flutter/material.dart";
 import "package:shared_preferences/shared_preferences.dart";
 import "../../core/theme/app_theme.dart";
-import "../../core/widgets/aleef_ui.dart";
 import "../auth/register_screen.dart";
 
 class OnboardingScreen extends StatelessWidget {
@@ -41,31 +40,41 @@ class OnboardingScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(flex: 2),
-              const Center(child: AleefLogo(size: 104, showWordmark: true)),
-              const SizedBox(height: 36),
+              Center(
+                child: Image.asset(
+                  "assets/images/aleef_logo.png",
+                  width: 170,
+                  height: 205,
+                  fit: BoxFit.contain,
+                  semanticLabel: "Aleef logo",
+                ),
+              ),
+              const SizedBox(height: 24),
               const Text(
                 "Welcome to Aleef",
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 27,
                   fontWeight: FontWeight.w800,
                   color: AppColors.primary,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               const Text(
                 "Take care of your pets with confidence\nwe are here to help",
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   color: AppColors.ink400,
-                  height: 1.5,
+                  height: 1.6,
                 ),
               ),
-              const SizedBox(height: 44),
+              const SizedBox(height: 36),
               ElevatedButton(
                 onPressed: () => _goLogin(context),
                 child: const Text("Login"),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 14),
               ElevatedButton(
                 onPressed: () => _goSignUp(context),
                 child: const Text("Sign Up"),
