@@ -24,3 +24,5 @@
 **/*.sqlite
 **/*.sqlite3
 **/wwwroot/uploads/**
+*.bak
+*.bak
